@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlipStream 11727 — 2023 CHARGED UP Mock Kickoff</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(250, 204, 21, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.10), transparent 38%),
+        linear-gradient(to right, rgba(51, 65, 85, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(51, 65, 85, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.7); }
+      50% { box-shadow: 0 0 0 14px rgba(248, 113, 113, 0); }
+    }
+    .warning-pulse {
+      animation: pulseBorder 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col selection:bg-[#38bdf8] selection:text-slate-950">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 border border-[#38bdf8]/50 text-slate-100 px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-[#38bdf8] animate-ping"></span>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <!-- RED FOCUS-MODE SPOILER WARNING OVERLAY -->
+  <div id="warning-banner" class="hidden fixed inset-0 z-50 bg-red-600/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
+    <div class="max-w-lg w-full bg-slate-950/95 border-2 border-red-400 warning-pulse rounded-2xl p-8 shadow-2xl">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/20 border border-red-400 flex items-center justify-center text-red-400">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">Focus Lock Broken!</h1>
+      <p id="warning-reason-text" class="text-slate-200 text-base sm:text-lg mb-5 leading-relaxed">
+        You exited fullscreen or switched windows. Stay locked inside the portal so nobody sees post-kickoff spoilers.
+      </p>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-950/80 border border-red-500/50 text-red-200 font-mono text-sm font-bold mb-6">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+        <span id="leave-count">Focus breaks logged on this laptop: 0</span>
+      </div>
+      <div>
+        <button onclick="dismissWarning()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-bold text-base transition shadow-lg shadow-sky-500/20 cursor-pointer">
+          Re-Lock Fullscreen &amp; Resume
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORGANIZER SETTINGS MODAL (PASSCODE GATE + CLOUD SYNC + LIVE MONITOR) -->
+  <div id="config-modal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#facc15]/20 to-[#a855f7]/20 border border-[#facc15]/40 flex items-center justify-center text-[#facc15]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Organizer Lock &amp; Cloud Sync Settings</h2>
+            <p class="text-xs text-slate-400">SlipStream 11727 Mentor Control Panel</p>
+          </div>
+        </div>
+        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- STEP 1: PASSCODE GATE -->
+      <div id="admin-gate-view" class="space-y-4 py-2">
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-4">
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#facc15] mb-2">Enter Mentor Passcode to Unlock Settings &amp; Release Focus Lock</label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="password"
+              id="gate-passcode-input"
+              onkeydown="if(event.key==='Enter') unlockAdminSettings()"
+              placeholder="•••••"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-base tracking-widest focus:outline-none focus:border-[#38bdf8]"
+            />
+            <button onclick="unlockAdminSettings()" class="px-5 py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-bold text-sm transition cursor-pointer">
+              Unlock Controls
+            </button>
+          </div>
+          <p id="gate-error" class="hidden text-xs text-red-400 font-semibold mt-2">Incorrect mentor passcode. Access denied.</p>
+        </div>
+      </div>
+
+      <!-- STEP 2: UNLOCKED ORGANIZER PANEL -->
+      <div id="admin-unlocked-view" class="hidden space-y-5 max-h-[72vh] overflow-y-auto pr-1">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span id="cloud-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="cloud-status-text" class="font-semibold text-slate-200">Connected to Firestore (frc-mock-kickoff)</span>
+          </div>
+          <button onclick="releaseSessionLock()" class="px-3 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 text-xs font-bold cursor-pointer">
+            End Session &amp; Release Lock
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Event Title</label>
+            <input type="text" id="cfg-title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-[#38bdf8]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Cutoff Date (YYYY-MM-DD)</label>
+            <input type="date" id="cfg-date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-[#38bdf8]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#facc15] mb-1">Update Mentor Passcode</label>
+            <input type="text" id="cfg-new-passcode" placeholder="Leave blank to keep current" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-sm focus:outline-none focus:border-[#facc15]" />
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#38bdf8]">Firebase Project Config (Pre-loaded: frc-mock-kickoff)</label>
+            <span class="text-[11px] text-slate-400">Syncs passcode &amp; focus logs across laptops</span>
+          </div>
+          <textarea
+            id="cfg-firebase-json"
+            rows="4"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sky-200 font-mono text-xs focus:outline-none focus:border-[#38bdf8]"
+          ></textarea>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#a855f7]">Live Student Focus-Lock Monitor</h3>
+            <span id="monitor-count-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">0 Events</span>
+          </div>
+          <div id="live-logs-list" class="max-h-36 overflow-y-auto space-y-1.5 text-xs">
+            <p class="text-slate-500 italic">No focus breaks recorded yet.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-700">
+          <button onclick="closeConfigModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold cursor-pointer">Close</button>
+          <button onclick="saveConfig()" class="px-5 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 text-sm font-bold cursor-pointer">Save &amp; Sync Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HEADER BAR (SLIPSTREAM 11727 × 2023 CHARGED UP BRANDING) -->
+  <header class="bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-700/80 px-2.5 py-1.5 rounded-xl">
+        <svg class="w-7 h-7 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="13" width="14" height="14" rx="3" fill="#A855F7" fill-opacity="0.25" stroke="#A855F7" stroke-width="2"/>
+          <path d="M25 8L32 27H18L25 8Z" fill="#FACC15" fill-opacity="0.25" stroke="#FACC15" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M19 5L14 17H20L16 30" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-mono font-extrabold tracking-wider text-[#38bdf8]">SLIPSTREAM 11727</span>
+            <span class="text-slate-600">•</span>
+            <span class="text-[11px] font-mono font-extrabold tracking-wider bg-gradient-to-r from-[#facc15] to-[#a855f7] bg-clip-text text-transparent">CHARGED UP 2023</span>
+          </div>
+          <strong id="event-title" class="text-sm sm:text-base font-extrabold tracking-tight text-white block">
+            SlipStream 11727 — 2023 CHARGED UP Mock Kickoff
+          </strong>
+        </div>
+      </div>
+
+      <span id="cutoff-badge" class="px-3 py-1 rounded-full bg-[#facc15]/15 border border-[#facc15]/40 text-[#facc15] text-xs font-bold tracking-wide">
+        No Spoilers After: 2023-01-08
+      </span>
+
+      <button onclick="openConfigModal()" title="Mentor Lock & Settings" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-[#facc15] border border-slate-700 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+      <div id="lock-status-pill" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-slate-300 flex items-center gap-2">
+        <span id="lock-indicator-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="lock-status-label">Kiosk Lock: Standby</span>
+      </div>
+
+      <button onclick="activateStrictKioskLock()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#38bdf8] to-sky-400 hover:from-sky-300 hover:to-sky-200 text-slate-950 text-xs sm:text-sm font-bold transition shadow-md shadow-sky-500/15 flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        <span>Lock Student Screen</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="bg-slate-950/90 border-b border-slate-800 px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+    <button onclick="switchTab('video', this)" class="nav-btn active px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap bg-[#1e293b] text-[#38bdf8] border border-slate-700 cursor-pointer flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-[#facc15]"></span>
+      <span>1. Kickoff Reveal &amp; Broadcast</span>
+    </button>
+    <button onclick="switchTab('manual', this)" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-sm bg-[#a855f7]"></span>
+      <span>2. In-Portal PDFs &amp; Archive</span>
+    </button>
+    <button onclick="switchTab('worksheet', this)" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+      <span>3. Official Kickoff Worksheet</span>
+    </button>
+    <button onclick="switchTab('ai', this)" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span>4. Time-Locked AI Coach</span>
+    </button>
+    <button onclick="switchTab('search', this)" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">
+      5. In-Portal Web Search
+    </button>
+    <button onclick="switchTab('notes', this)" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">
+      6. Strategy &amp; Subteam Notes
+    </button>
+    <div class="ml-auto hidden xl:flex items-center gap-2 text-xs text-slate-400">
+      <span>Focus Breaks:</span>
+      <span id="header-leave-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 font-mono font-bold">0</span>
+    </div>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto flex flex-col">
+
+    <!-- TAB 1: 2023 CHARGED UP REVEAL VIDEO & BROADCAST -->
+    <section id="tab-video" class="tab-content flex flex-1 flex-col gap-4">
+      <div class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-md bg-[#facc15]/15 border border-[#facc15]/40 text-[#facc15] text-xs font-mono font-bold">2023 SEASON REVEAL</span>
+            <span class="text-xs text-slate-400">Kickoff Date: Jan 7, 2023</span>
+          </div>
+          <h2 class="text-lg font-bold text-white">CHARGED UP℠ Presented by Haas — Game Animation &amp; Broadcast</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Play the locally hosted <code class="text-[#38bdf8] font-mono">reveal.mp4</code> (recommended, zero spoilers) or switch to the embedded YouTube Game Animation / Main Broadcast.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-vid-local" onclick="switchVideoSource('local')" class="px-3.5 py-2 rounded-xl bg-[#38bdf8] text-slate-950 text-xs font-bold transition cursor-pointer">
+            Local .MP4 Player
+          </button>
+          <button id="btn-vid-anim" onclick="switchVideoSource('animation')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer">
+            Game Animation (YT)
+          </button>
+          <button id="btn-vid-broad" onclick="switchVideoSource('broadcast')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer">
+            Main Broadcast @ 16:38
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-[#facc15]/20 hover:bg-[#facc15]/30 border border-[#facc15]/40 text-[#facc15] text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5">
+            <span>+ Load .MP4 File</span>
+            <input type="file" accept="video/mp4,video/*" class="hidden" onchange="loadLocalVideo(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Local MP4 Container -->
+      <div id="local-player-container" class="flex-1 min-h-[420px] bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col relative">
+        <div id="repo-video-missing-banner" class="hidden flex-col items-center justify-center p-8 text-center flex-1 bg-slate-950/95">
+          <div class="w-12 h-12 rounded-2xl bg-[#facc15]/15 border border-[#facc15]/40 text-[#facc15] flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-white mb-1">No <code class="text-[#38bdf8] font-mono">reveal.mp4</code> detected in repository yet</h3>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-md mb-4">
+            Upload your downloaded 2023 CHARGED UP reveal video using <strong class="text-[#facc15]">+ Load .MP4 File</strong> above, place <code class="text-slate-300 font-mono">reveal.mp4</code> next to <code class="text-slate-300 font-mono">index.html</code> on GitHub, or switch to the embedded YouTube player.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <label class="px-4 py-2 rounded-xl bg-[#facc15] hover:bg-yellow-300 text-slate-950 text-xs font-bold cursor-pointer">
+              Select Local .MP4 Video
+              <input type="file" accept="video/mp4,video/*" class="hidden" onchange="loadLocalVideo(event)" />
+            </label>
+            <button onclick="switchVideoSource('animation')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">
+              Play YouTube Animation Embed
+            </button>
+          </div>
+        </div>
+        <video id="local-video-player" controls playsinline class="w-full flex-1 max-h-[68vh] bg-black"></video>
+      </div>
+
+      <!-- YouTube Embed Container -->
+      <div id="yt-player-container" class="hidden flex-1 min-h-[420px] bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex-col relative">
+        <div id="yt-sandbox-notice" class="hidden bg-amber-500/15 border-b border-amber-500/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+          <span>Preview frames or school networks sometimes block YouTube embeds (Error 153). If the player below fails, use <strong>+ Load .MP4 File</strong> or host on GitHub Pages.</span>
+          <label class="px-3 py-1 rounded-lg bg-[#facc15] text-slate-950 font-bold cursor-pointer shrink-0">
+            Load Local .MP4
+            <input type="file" accept="video/mp4,video/*" class="hidden" onchange="loadLocalVideo(event)" />
+          </label>
+        </div>
+        <div id="yt-api-player-wrapper" class="w-full flex-1 min-h-[420px] flex flex-col">
+          <iframe
+            id="yt-reveal-player"
+            class="w-full flex-1 min-h-[420px] border-0"
+            src="https://www.youtube.com/embed/0zpflsYc4PA?rel=0&modestbranding=1&playsinline=1"
+            title="2023 FRC CHARGED UP Game Animation"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: IN-APP PDF & RESOURCE VIEWER (ZERO TAB-LEAVE ALERTS) -->
+    <section id="tab-manual" class="tab-content hidden flex-1 flex-col gap-4">
+      <div class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">In-Portal PDF &amp; FIRST Archived Games Viewer</h2>
+            <p class="text-xs sm:text-sm text-slate-400">View the 2023 Game Manual, Kickoff Worksheet PDF, and FIRST Archived Games Library without leaving this portal.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="togglePdfEmbedEngine()" id="pdf-mode-label" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+              Viewer: Google Docs Embed (Anti-Block)
+            </button>
+            <label class="px-3.5 py-2 rounded-xl bg-[#a855f7]/20 hover:bg-[#a855f7]/30 border border-[#a855f7]/40 text-purple-200 text-xs font-bold cursor-pointer transition inline-flex items-center gap-1.5">
+              <span>+ Load Local .PDF File</span>
+              <input type="file" accept="application/pdf" class="hidden" onchange="loadLocalPdf(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <button id="doc-btn-manual" onclick="selectInAppDoc('manual')" class="doc-pill text-left p-3 rounded-xl border-2 border-[#38bdf8] bg-slate-900 transition cursor-pointer">
+            <div class="text-xs font-mono font-bold text-[#38bdf8] mb-0.5">OFFICIAL RULES PDF</div>
+            <div class="text-sm font-bold text-white">2023 CHARGED UP Game Manual</div>
+          </button>
+          <button id="doc-btn-worksheet" onclick="selectInAppDoc('worksheet')" class="doc-pill text-left p-3 rounded-xl border border-slate-700 bg-slate-900/70 hover:border-slate-500 transition cursor-pointer">
+            <div class="text-xs font-mono font-bold text-[#facc15] mb-0.5">WORKSHEET PDF</div>
+            <div class="text-sm font-bold text-white">Official FIRST Kickoff Worksheet</div>
+          </button>
+          <button id="doc-btn-archive" onclick="selectInAppDoc('archive')" class="doc-pill text-left p-3 rounded-xl border border-slate-700 bg-slate-900/70 hover:border-slate-500 transition cursor-pointer">
+            <div class="text-xs font-mono font-bold text-[#a855f7] mb-0.5">IN-PORTAL ARCHIVE</div>
+            <div class="text-sm font-bold text-white">FRC Archived Games Library</div>
+          </button>
+        </div>
+
+        <div id="archive-helper-bar" class="hidden bg-slate-900/90 border border-[#a855f7]/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-300">Viewing pre-2023 <code class="text-[#a855f7] font-mono">FIRST Archived Games Library</code> inside the portal (click any past game manual to load its PDF in the viewer):</span>
+          <div class="flex items-center gap-2">
+            <button onclick="setArchiveRenderMode('reader')" id="btn-arch-reader" class="px-3 py-1 rounded-lg bg-[#a855f7] text-slate-950 font-bold cursor-pointer">Archived Games Directory</button>
+            <button onclick="setArchiveRenderMode('direct')" id="btn-arch-direct" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold cursor-pointer">Direct FIRST Link</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-[540px] bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+        <iframe
+          id="pdf-iframe"
+          class="w-full flex-1 min-h-[540px] border-0 bg-white"
+          src="https://docs.google.com/gview?url=https%3A%2F%2Ffirstfrc.blob.core.windows.net%2Ffrc2023%2FManual%2F2023FRCGameManual.pdf&embedded=true"
+          title="In-Portal PDF & Resource Viewer">
+        </iframe>
+        <div id="archive-native-reader" class="hidden flex-1 min-h-[540px] max-h-[68vh] overflow-y-auto p-6 bg-slate-950 text-slate-200 text-sm leading-relaxed space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE OFFICIAL FIRST KICKOFF WORKSHEET -->
+    <section id="tab-worksheet" class="tab-content hidden flex-1 flex-col gap-4">
+      <div class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-md bg-[#38bdf8]/15 border border-[#38bdf8]/40 text-[#38bdf8] text-xs font-mono font-bold">AUTO-SAVED IN BROWSER</span>
+            <span id="ws-save-status" class="text-xs text-slate-400">Ready</span>
+          </div>
+          <h2 class="text-lg font-bold text-white">Official FIRST Kickoff Worksheet — 2023 CHARGED UP</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Complete all 5 sections as a group during kickoff, then copy or export your team's completed sheet.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyWorksheetText()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">
+            Copy Worksheet
+          </button>
+          <button onclick="exportWorksheetTxt()" class="px-3.5 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">
+            Export .TXT
+          </button>
+          <button onclick="clearWorksheet()" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-bold cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Student / Group Metadata -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#1e293b]/80 border border-slate-800 rounded-2xl p-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Group / Laptop Members</label>
+          <input id="ws-meta-names" type="text" placeholder="e.g., Alex, Jordan, Sam..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Primary Subteam Focus</label>
+          <input id="ws-meta-subteam" type="text" placeholder="e.g., Strategy, Mechanical, Programming, Electrical" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+      </div>
+
+      <!-- 5 Worksheet Sections -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Section 1 -->
+        <div class="bg-[#1e293b]/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#facc15]">Section 1: Game Overview &amp; Match Structure</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">1.1 Primary Objective &amp; Scoring Elements (Cones &amp; Cubes)</label>
+            <textarea id="ws-1-1" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">1.2 Match Periods &amp; Timing (Auto, Teleop, Endgame)</label>
+            <textarea id="ws-1-2" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">1.3 How are Ranking Points (RPs) Earned?</label>
+            <textarea id="ws-1-3" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="bg-[#1e293b]/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#a855f7]">Section 2: Scoring &amp; Maximum Points Analysis</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">2.1 Autonomous Scoring (Mobility, Grid Nodes, Charge Station)</label>
+            <textarea id="ws-2-1" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">2.2 Teleop Grid Values (Hybrid, Mid, High) &amp; Link Bonuses</label>
+            <textarea id="ws-2-2" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">2.3 Endgame Charge Station (Docked vs. Engaged) &amp; Max Score</label>
+            <textarea id="ws-2-3" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="bg-[#1e293b]/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#38bdf8]">Section 3: Field Elements, Zones &amp; Interactions</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">3.1 Key Field Elements &amp; Critical Dimensions (Grid, Cable Protector, Charge Station)</label>
+            <textarea id="ws-3-1" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">3.2 Protected Zones &amp; Starting Configurations</label>
+            <textarea id="ws-3-2" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">3.3 Game Piece Staging &amp; Substation Rules (Single vs. Double)</label>
+            <textarea id="ws-3-3" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+        </div>
+
+        <!-- Section 4 -->
+        <div class="bg-[#1e293b]/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-400">Section 4: Robot Rules &amp; Constraints</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">4.1 Size, Frame Perimeter &amp; Horizontal/Vertical Extension Limits</label>
+            <textarea id="ws-4-1" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">4.2 Weight, Bumper Zone &amp; Game Piece Possession Limits</label>
+            <textarea id="ws-4-2" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">4.3 Critical Fouls, Tech Fouls &amp; Yellow/Red Card Penalties</label>
+            <textarea id="ws-4-3" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+          </div>
+        </div>
+
+        <!-- Section 5 (Full Width) -->
+        <div class="lg:col-span-2 bg-[#1e293b]/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#facc15]">Section 5: Strategy &amp; Subteam Takeaways</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">5.1 Top 3 Priorities for a Competitive Robot</label>
+              <textarea id="ws-5-1" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">5.2 Biggest Strategic Trade-Offs (Cones vs. Cubes, Height, Speed)</label>
+              <textarea id="ws-5-2" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">5.3 Immediate Subteam Action Items</label>
+              <textarea id="ws-5-3" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38bdf8]"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TIME-LOCKED AI RULES & STRATEGY COACH -->
+    <section id="tab-ai" class="tab-content hidden flex-1 flex-col gap-4">
+      <div class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold">PRE-2023-01-08 KNOWLEDGE LOCK</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono">Hosted Runtime Session (No Personal Account Used)</span>
+          </div>
+          <h2 class="text-lg font-bold text-white">Time-Locked FRC AI Rules &amp; Strategy Coach</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Runs on the hosted app runtime (never uses your personal Google account or history) and strictly blocks any post-kickoff 2023 robot builds or results.</p>
+        </div>
+        <button onclick="clearAiChat()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold cursor-pointer self-start lg:self-auto">
+          Clear Chat
+        </button>
+      </div>
+
+      <div id="ai-chat-messages" class="flex-1 min-h-[360px] max-h-[54vh] overflow-y-auto bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#facc15] to-[#a855f7] text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">AI</div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-200 max-w-3xl leading-relaxed">
+            Welcome, SlipStream 11727! It is <strong class="text-[#facc15]">Kickoff Day (January 7, 2023)</strong>. Ask me anything about the 2023 CHARGED UP game rules, scoring math, field dimensions, or general pre-2023 FRC engineering concepts. I will never reveal any post-kickoff 2023 robot builds or match results.
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="askAiPreset('Explain how Links and Ranking Points work in 2023 CHARGED UP.')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 cursor-pointer">
+            How do Links &amp; RPs work?
+          </button>
+          <button onclick="askAiPreset('What are the exact heights and depths of the Hybrid, Mid, and High Grid nodes?')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 cursor-pointer">
+            Grid node heights &amp; reach?
+          </button>
+          <button onclick="askAiPreset('What are the rules for Docked vs Engaged on the Charge Station in Auto and Endgame?')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 cursor-pointer">
+            Charge Station Docked vs. Engaged?
+          </button>
+          <button onclick="askAiPreset('What intake geometries worked well in pre-2023 FRC games for cones or cubes?')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 cursor-pointer">
+            Pre-2023 intake ideas?
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            type="text"
+            id="ai-chat-input"
+            onkeydown="if(event.key==='Enter') sendAiMessage()"
+            placeholder="Ask a pre-kickoff rules, math, or mechanism question..."
+            class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-[#38bdf8]"
+          />
+          <button id="ai-send-btn" onclick="sendAiMessage()" class="px-6 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-bold text-sm transition cursor-pointer whitespace-nowrap">
+            Ask Time-Locked AI
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: IN-PORTAL SPOILER-FREE SEARCH (NO LEAVING WEBSITE + NO GOOGLE AI OVERVIEW) -->
+    <section id="tab-search" class="tab-content hidden flex-1 flex-col gap-4">
+      <div class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-1">
+              <span>✓ Tamper-Locked Date Filter + In-Portal Google &amp; Page Viewer</span>
+            </div>
+            <h2 class="text-lg font-bold text-white">In-Portal Spoiler-Free Google Search</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Automatically injects &amp; locks <code id="cutoff-code" class="px-1.5 py-0.5 rounded bg-slate-900 text-[#38bdf8] font-mono">before:2023-01-08</code> onto every query (students cannot delete or override the date restriction) and opens pages inside the portal.
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+            <button id="btn-search-mode-portal" onclick="setSearchEngineMode('portal')" class="px-3 py-1.5 rounded-lg bg-[#38bdf8] text-slate-950 text-xs font-bold cursor-pointer">
+              Google + In-Portal Reader
+            </button>
+            <button id="btn-search-mode-cse" onclick="setSearchEngineMode('cse')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer">
+              Embedded Google CSE
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="flex-1 flex items-center bg-slate-900 border border-slate-700 focus-within:border-[#38bdf8] rounded-xl overflow-hidden">
+            <input
+              type="text"
+              id="search-input"
+              oninput="updateLiveQueryPreview()"
+              onkeydown="if(event.key==='Enter') runSafeSearch()"
+              placeholder="Search pre-2023 Chief Delphi threads, rules, or mechanism concepts..."
+              class="flex-1 px-4 py-3 bg-transparent text-white placeholder-slate-500 text-sm focus:outline-none"
+            />
+            <span id="locked-date-pill" class="px-3 py-1.5 mr-2 rounded-lg bg-[#facc15]/15 border border-[#facc15]/40 text-[#facc15] font-mono text-xs font-bold select-none shrink-0" title="Locked by mentor — cannot be removed">
+              🔒 before:2023-01-08
+            </span>
+          </div>
+          <button id="search-submit-btn" onclick="runSafeSearch()" class="px-5 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-bold text-sm transition cursor-pointer whitespace-nowrap">
+            Search Google (Locked)
+          </button>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-slate-400">
+            <span class="font-semibold text-slate-300">Enforced Google Query:</span>
+            <code id="live-query-preview" class="ml-1.5 font-mono text-[#38bdf8]">[enter keywords] -ai before:2023-01-08</code>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" id="cd-only-toggle" onchange="updateLiveQueryPreview()" class="rounded bg-slate-800 border-slate-600 text-[#38bdf8]" />
+              <span>Chief Delphi &amp; FIRST only</span>
+            </label>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="triggerPresetSearch('CHARGED UP Game Manual')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Manual</button>
+              <button onclick="triggerPresetSearch('FRC Bumper Rules')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Bumpers</button>
+              <button onclick="triggerPresetSearch('FRC Frame Perimeter')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Perimeter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Native Results + Embedded Google CSE + In-Portal Reader Container -->
+      <div class="flex-1 min-h-[460px] bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+        <div class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400">
+          <span id="search-frame-status">Ready — Run a date-locked Google search above to view results &amp; pages inside this portal.</span>
+          <button id="back-to-results-btn" onclick="resetSearchFrame()" class="hidden text-[#38bdf8] hover:underline font-bold cursor-pointer">
+            ← Back to Search Results
+          </button>
+        </div>
+
+        <!-- View A: Google Grounded Results List (Clickable into In-Portal Reader) -->
+        <div id="native-search-results" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-3">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm text-slate-300 space-y-2">
+            <p class="font-bold text-white">Tamper-Proof Date Lock &amp; In-Portal Browsing:</p>
+            <p class="text-slate-400 leading-relaxed">
+              Standard <code class="text-slate-300 font-mono">google.com</code> refuses <code class="text-slate-300 font-mono">&lt;iframe&gt;</code> embedding via browser security headers (<code class="text-slate-300 font-mono">X-Frame-Options: SAMEORIGIN</code>). This portal queries Google Search with a locked <strong class="text-[#facc15]">before:2023-01-08</strong> filter (stripping out any student attempts to type <code class="text-slate-300 font-mono">after:</code> or override dates) and renders every clicked webpage and its images directly inside the portal reader.
+            </p>
+          </div>
+        </div>
+
+        <!-- View B: Embedded Google Programmable Search Engine (cse.google.com) -->
+        <div id="google-cse-panel" class="hidden flex-1 min-h-[450px] bg-white flex flex-col">
+          <iframe
+            id="google-cse-iframe"
+            class="w-full flex-1 min-h-[450px] border-0"
+            src="https://cse.google.com/cse?cx=017576662512468239146:omuauf_lfve&q=FRC%20before%3A2023-01-08"
+            title="Embedded Google Programmable Search (Date Locked)">
+          </iframe>
+        </div>
+
+        <!-- View C: Native In-Portal Article & Image Reader -->
+        <div id="in-portal-reader-panel" class="hidden flex-1 min-h-[430px] max-h-[64vh] overflow-y-auto p-5 sm:p-6 bg-slate-950 text-slate-200 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: STRATEGY & SUBTEAM NOTES -->
+    <section id="tab-notes" class="tab-content hidden flex-1 flex-col gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+        <!-- Subteam Scratchpad -->
+        <div class="lg:col-span-2 bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="switchNoteChannel('all', this)" class="subteam-btn active px-3 py-1.5 rounded-xl text-xs font-bold bg-[#38bdf8]/20 text-[#38bdf8] border border-[#38bdf8]/40 cursor-pointer">All Team</button>
+              <button onclick="switchNoteChannel('strategy', this)" class="subteam-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-700 cursor-pointer">Strategy</button>
+              <button onclick="switchNoteChannel('mechanical', this)" class="subteam-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-700 cursor-pointer">Mechanical</button>
+              <button onclick="switchNoteChannel('programming', this)" class="subteam-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-700 cursor-pointer">Programming</button>
+              <button onclick="switchNoteChannel('electrical', this)" class="subteam-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-700 cursor-pointer">Electrical</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="save-indicator" class="text-[11px] text-slate-400">Auto-saved</span>
+              <button onclick="copyNotesToClipboard()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Copy</button>
+              <button onclick="downloadNotesTxt()" class="px-3 py-1.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-xs font-bold text-slate-950 cursor-pointer">Export .TXT</button>
+            </div>
+          </div>
+
+          <textarea
+            id="scratchpad"
+            placeholder="Write subteam rules notes, robot concept brainstorms, and Day-1 action items..."
+            class="w-full flex-1 min-h-[380px] p-4 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm leading-relaxed focus:outline-none focus:border-[#38bdf8]"
+          ></textarea>
+        </div>
+
+        <!-- 2023 CHARGED UP Kickoff Checklist -->
+        <div class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <div>
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#facc15]">Deliverables</span>
+            <h3 class="text-base font-extrabold text-white">2023 Kickoff Review Checklist</h3>
+          </div>
+          <div id="checklist-items" class="space-y-2 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FIREBASE v10 MODULAR SDK + APP LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAn-V4AIUvIgrA32gzIssdCmFgx9xZQjhU",
+      authDomain: "frc-mock-kickoff.firebaseapp.com",
+      projectId: "frc-mock-kickoff",
+      storageBucket: "frc-mock-kickoff.firebasestorage.app",
+      messagingSenderId: "721822786217",
+      appId: "1:721822786217:web:81f73089fb6e5872bbbfb8",
+      measurementId: "G-EQR564RNB6"
+    };
+
+    let CONFIG = {
+      eventTitle: "SlipStream 11727 — 2023 CHARGED UP Mock Kickoff",
+      cutoffDate: "2023-01-08",
+      passcode: "98012"
+    };
+
+    try {
+      const savedCfg = JSON.parse(localStorage.getItem("slipstream_2023_config"));
+      if (savedCfg && savedCfg.eventTitle && savedCfg.cutoffDate) {
+        CONFIG = { ...CONFIG, ...savedCfg };
+      }
+    } catch (e) {}
+
+    let fbApp = null;
+    let fbDb = null;
+    let fbAuth = null;
+    let fbConnected = false;
+    let unsubConfig = null;
+    let unsubLogs = null;
+
+    async function initFirebaseFromString(jsonStr, silent = false) {
+      if (!jsonStr || !jsonStr.trim()) return false;
+      try {
+        let cleaned = jsonStr.trim();
+        if (cleaned.startsWith("const ") || cleaned.startsWith("var ") || cleaned.startsWith("let ")) {
+          cleaned = cleaned.substring(cleaned.indexOf("{"));
+          if (cleaned.endsWith(";")) cleaned = cleaned.slice(0, -1);
+        }
+        const parsedConfig = JSON.parse(cleaned);
+        if (!parsedConfig.apiKey || !parsedConfig.projectId) {
+          throw new Error("Missing apiKey or projectId");
+        }
+
+        fbApp = initializeApp(parsedConfig, "slipstream-kickoff-" + Date.now());
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        await signInAnonymously(fbAuth);
+        fbConnected = true;
+        localStorage.setItem("slipstream_2023_firebase_cfg", JSON.stringify(parsedConfig));
+
+        updateCloudStatusUI(true, parsedConfig.projectId);
+        attachCloudListeners();
+        if (!silent) showToast(`Connected to Firebase (${parsedConfig.projectId})!`);
+        return true;
+      } catch (err) {
+        fbConnected = false;
+        updateCloudStatusUI(false);
+        if (!silent) showToast("Firebase config error: verify valid JSON keys.");
+        return false;
+      }
+    }
+
+    function updateCloudStatusUI(connected, projectId = "") {
+      const dot = document.getElementById("cloud-dot");
+      const txt = document.getElementById("cloud-status-text");
+      if (!dot || !txt) return;
+      if (connected) {
+        dot.classList.remove("bg-amber-400");
+        dot.classList.add("bg-emerald-400", "animate-pulse");
+        txt.textContent = `Connected to Firestore (${projectId}) — Passcode & Logs Live`;
+      } else {
+        dot.classList.remove("bg-emerald-400", "animate-pulse");
+        dot.classList.add("bg-amber-400");
+        txt.textContent = "Local Mode (Check Firebase Config below)";
+      }
+    }
+
+    function attachCloudListeners() {
+      if (!fbDb) return;
+      if (unsubConfig) unsubConfig();
+      if (unsubLogs) unsubLogs();
+
+      const cfgRef = doc(fbDb, "mock_kickoff", "config");
+      unsubConfig = onSnapshot(cfgRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.eventTitle) CONFIG.eventTitle = data.eventTitle;
+          if (data.cutoffDate) CONFIG.cutoffDate = data.cutoffDate;
+          if (data.passcode) CONFIG.passcode = String(data.passcode);
+          localStorage.setItem("slipstream_2023_config", JSON.stringify(CONFIG));
+          applyConfigToUI();
+        }
+      }, () => {});
+
+      const logsRef = collection(fbDb, "mock_kickoff_logs");
+      unsubLogs = onSnapshot(logsRef, (snapshot) => {
+        const items = [];
+        snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
+        renderLiveLogs(items);
+      }, () => {});
+    }
+
+    function renderLiveLogs(items) {
+      const list = document.getElementById("live-logs-list");
+      const badge = document.getElementById("monitor-count-badge");
+      if (!list || !badge) return;
+      badge.textContent = `${items.length} Event${items.length === 1 ? "" : "s"}`;
+      if (!items.length) {
+        list.innerHTML = `<p class="text-slate-500 italic">No focus breaks recorded yet.</p>`;
+        return;
+      }
+      list.innerHTML = items.slice(0, 25).map(item => {
+        const name = escapeHtml(item.studentName || "Unnamed Laptop");
+        const sub = escapeHtml(item.subteam || "General");
+        const reason = escapeHtml(item.reason || "Tab Switch");
+        const timeStr = item.clientTime ? new Date(item.clientTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
+        return `
+          <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 px-3 py-2 rounded-lg">
+            <div>
+              <span class="font-bold text-slate-200">${name}</span>
+              <span class="text-slate-500 mx-1">•</span>
+              <span class="text-[#38bdf8]">${sub}</span>
+              <span class="text-slate-500 ml-1.5">(${reason})</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-red-500/15 text-red-300 font-bold">Count: ${item.tabLeaveCount || 1}</span>
+              <span class="text-slate-500">${timeStr}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    const storedFbJson = localStorage.getItem("slipstream_2023_firebase_cfg") || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+    document.getElementById("cfg-firebase-json").value = storedFbJson;
+    initFirebaseFromString(storedFbJson, true);
+
+    window.updateLiveQueryPreview = function() {
+      const searchInput = document.getElementById("search-input");
+      const cdToggle = document.getElementById("cd-only-toggle");
+      const previewEl = document.getElementById("live-query-preview");
+      const lockedPill = document.getElementById("locked-date-pill");
+      if (lockedPill) lockedPill.textContent = `🔒 before:${CONFIG.cutoffDate}`;
+      if (!searchInput || !cdToggle || !previewEl) return;
+
+      const sanitized = sanitizeStudentSearchQuery(searchInput.value) || "[enter keywords]";
+      const siteFilter = cdToggle.checked ? " (site:chiefdelphi.com OR site:firstinspires.org)" : "";
+      previewEl.textContent = `${sanitized}${siteFilter} -ai before:${CONFIG.cutoffDate}`;
+    };
+
+    function sanitizeStudentSearchQuery(raw) {
+      // Strip any student attempts to inject before:, after:, daterange:, or year overrides
+      return String(raw || "")
+        .replace(/\b(before|after|daterange)\s*:\s*\S+/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function applyConfigToUI() {
+      const titleEl = document.getElementById("event-title");
+      const badgeEl = document.getElementById("cutoff-badge");
+      const codeEl = document.getElementById("cutoff-code");
+      if (titleEl) titleEl.textContent = CONFIG.eventTitle;
+      if (badgeEl) badgeEl.textContent = `No Spoilers After: ${CONFIG.cutoffDate}`;
+      if (codeEl) codeEl.textContent = `before:${CONFIG.cutoffDate}`;
+      window.updateLiveQueryPreview();
+    }
+    applyConfigToUI();
+
+    window.switchTab = function(tabId, btn) {
+      const target = document.getElementById("tab-" + tabId);
+      if (!target) return;
+
+      document.querySelectorAll(".tab-content").forEach(el => {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("active", "bg-[#1e293b]", "text-[#38bdf8]", "border-slate-700");
+        b.classList.add("text-slate-400", "border-transparent");
+      });
+
+      target.classList.remove("hidden");
+      target.classList.add("flex");
+      if (btn) {
+        btn.classList.add("active", "bg-[#1e293b]", "text-[#38bdf8]", "border-slate-700");
+        btn.classList.remove("text-slate-400", "border-transparent");
+      }
+    };
+
+    let tabLeaveCount = 0;
+    let kioskLockArmed = false;
+
+    function updateLockStatusPill() {
+      const dot = document.getElementById("lock-indicator-dot");
+      const label = document.getElementById("lock-status-label");
+      if (!dot || !label) return;
+      if (kioskLockArmed) {
+        dot.classList.remove("bg-amber-400");
+        dot.classList.add("bg-emerald-400", "animate-pulse");
+        label.textContent = "Kiosk Lock: ACTIVE";
+      } else {
+        dot.classList.remove("bg-emerald-400", "animate-pulse");
+        dot.classList.add("bg-amber-400");
+        label.textContent = "Kiosk Lock: Standby";
+      }
+    }
+
+    window.enterFullscreen = function() {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch(() => {});
+      }
+      if (navigator.keyboard && navigator.keyboard.lock) {
+        navigator.keyboard.lock(["Escape"]).catch(() => {});
+      }
+    };
+
+    window.activateStrictKioskLock = function() {
+      kioskLockArmed = true;
+      updateLockStatusPill();
+      enterFullscreen();
+      showToast("Kiosk Lock ACTIVE! Exiting fullscreen or switching tabs will immediately lock the screen.");
+    };
+
+    window.triggerWarning = async function(reason = "Tab Switch") {
+      if (!document.hidden && document.activeElement && document.activeElement.tagName === "IFRAME" && reason === "Tab Switch") {
+        return;
+      }
+
+      tabLeaveCount++;
+      document.getElementById("leave-count").textContent = `Focus breaks logged on this laptop: ${tabLeaveCount}`;
+      document.getElementById("header-leave-badge").textContent = tabLeaveCount;
+      document.getElementById("warning-reason-text").textContent =
+        reason === "Exited Fullscreen"
+          ? "Fullscreen kiosk mode was exited. Click below to immediately re-lock fullscreen and continue."
+          : "You switched away from the Mock Kickoff Portal. Stay locked inside the portal to prevent spoilers.";
+
+      const banner = document.getElementById("warning-banner");
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+
+      if (fbConnected && fbDb) {
+        try {
+          const studentName = (document.getElementById("ws-meta-names")?.value || "").trim() || "Student Laptop";
+          const subteam = (document.getElementById("ws-meta-subteam")?.value || "").trim() || "Unassigned";
+          await addDoc(collection(fbDb, "mock_kickoff_logs"), {
+            studentName,
+            subteam,
+            reason,
+            tabLeaveCount,
+            clientTime: Date.now(),
+            timestamp: serverTimestamp()
+          });
+        } catch (e) {}
+      }
+    };
+
+    window.dismissWarning = function() {
+      const banner = document.getElementById("warning-banner");
+      banner.classList.add("hidden");
+      banner.classList.remove("flex");
+      enterFullscreen();
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        triggerWarning("Tab Switch");
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (kioskLockArmed && !document.fullscreenElement) {
+        triggerWarning("Exited Fullscreen");
+      }
+    });
+
+    document.addEventListener("pointerdown", () => {
+      if (kioskLockArmed && !document.fullscreenElement) {
+        enterFullscreen();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!kioskLockArmed) return;
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      if (mod && ["t", "n", "w", "l", "k"].includes(key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        showToast("New tabs & external navigation are disabled during Mock Kickoff.");
+      }
+    });
+
+    const localVideoPlayer = document.getElementById("local-video-player");
+    const repoMissingBanner = document.getElementById("repo-video-missing-banner");
+
+    if (localVideoPlayer) {
+      localVideoPlayer.addEventListener("error", () => {
+        if (repoMissingBanner) {
+          repoMissingBanner.classList.remove("hidden");
+          repoMissingBanner.classList.add("flex");
+        }
+      });
+      localVideoPlayer.src = "reveal.mp4";
+    }
+
+    window.switchVideoSource = function(mode) {
+      const ytContainer = document.getElementById("yt-player-container");
+      const ytPlayer = document.getElementById("yt-reveal-player");
+      const ytNotice = document.getElementById("yt-sandbox-notice");
+      const localContainer = document.getElementById("local-player-container");
+      const btnLocal = document.getElementById("btn-vid-local");
+      const btnAnim = document.getElementById("btn-vid-anim");
+      const btnBroad = document.getElementById("btn-vid-broad");
+
+      [btnLocal, btnAnim, btnBroad].forEach(b => {
+        if (!b) return;
+        b.classList.remove("bg-[#facc15]", "bg-[#a855f7]", "bg-[#38bdf8]", "text-slate-950");
+        b.classList.add("bg-slate-800", "text-slate-300");
+      });
+
+      const isSandboxed = window.self !== window.top || window.location.protocol === "file:" || window.location.origin === "null";
+      if (ytNotice) {
+        ytNotice.classList.toggle("hidden", !isSandboxed);
+      }
+
+      if (mode === "local") {
+        if (ytContainer) ytContainer.classList.add("hidden");
+        if (localContainer) localContainer.classList.remove("hidden");
+        if (btnLocal) {
+          btnLocal.classList.remove("bg-slate-800", "text-slate-300");
+          btnLocal.classList.add("bg-[#38bdf8]", "text-slate-950");
+        }
+      } else {
+        if (localContainer) localContainer.classList.add("hidden");
+        if (ytContainer) ytContainer.classList.remove("hidden");
+        const originParam = (!isSandboxed && window.location.origin.startsWith("http"))
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : "";
+        if (mode === "animation") {
+          if (ytPlayer) ytPlayer.src = `https://www.youtube.com/embed/0zpflsYc4PA?rel=0&modestbranding=1&playsinline=1${originParam}`;
+          if (btnAnim) {
+            btnAnim.classList.remove("bg-slate-800", "text-slate-300");
+            btnAnim.classList.add("bg-[#facc15]", "text-slate-950");
+          }
+        } else if (mode === "broadcast") {
+          if (ytPlayer) ytPlayer.src = `https://www.youtube.com/embed/SkcpgCntIx0?start=998&rel=0&modestbranding=1&playsinline=1${originParam}`;
+          if (btnBroad) {
+            btnBroad.classList.remove("bg-slate-800", "text-slate-300");
+            btnBroad.classList.add("bg-[#a855f7]", "text-slate-950");
+          }
+        }
+      }
+    };
+
+    window.loadLocalVideo = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      if (repoMissingBanner) {
+        repoMissingBanner.classList.add("hidden");
+        repoMissingBanner.classList.remove("flex");
+      }
+      if (localVideoPlayer) {
+        localVideoPlayer.src = url;
+        localVideoPlayer.load();
+      }
+      window.switchVideoSource("local");
+      showToast(`Loaded local video "${file.name}" inside the portal.`);
+    };
+
+    const IN_APP_DOCS = {
+      manual: {
+        url: "https://firstfrc.blob.core.windows.net/frc2023/Manual/2023FRCGameManual.pdf",
+        isPdf: true,
+        label: "2023 CHARGED UP Game Manual"
+      },
+      worksheet: {
+        url: "https://www.firstinspires.org/hubfs/web/program/frc/resources/kickoff-worksheet.pdf?hsLang=en",
+        isPdf: true,
+        label: "Official FIRST Kickoff Worksheet (PDF)"
+      },
+      archive: {
+        url: "https://www.firstinspires.org/resources/library/frc/archived-games",
+        isPdf: false,
+        label: "FRC Archived Games Library"
+      }
+    };
+
+    let currentDocKey = "manual";
+    let useGoogleDocsEmbed = true;
+    let localPdfBlobUrl = null;
+    let archiveRenderMode = "reader";
+
+    function buildViewerSrc(docObj) {
+      if (!docObj) return "";
+      if (docObj.isPdf && useGoogleDocsEmbed) {
+        return `https://docs.google.com/gview?url=${encodeURIComponent(docObj.url)}&embedded=true`;
+      }
+      return docObj.url;
+    }
+
+    function resolveRelativeUrl(rawUrl, baseUrl) {
+      try {
+        return new URL(rawUrl, baseUrl).href;
+      } catch (e) {
+        return rawUrl;
+      }
+    }
+
+    function formatMarkdownToPortalHtml(mdText, baseUrl = "") {
+      const lines = mdText.split("\n");
+      return lines.map(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return `<div class="h-2"></div>`;
+
+        const imgTokens = [];
+        let processed = line.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, alt, src) => {
+          const fullSrc = resolveRelativeUrl(src, baseUrl);
+          const idx = imgTokens.length;
+          imgTokens.push(
+            `<figure class="my-3 bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 inline-block max-w-full">` +
+              `<img src="${escapeHtml(fullSrc)}" alt="${escapeHtml(alt)}" loading="lazy" onerror="this.closest('figure').style.display='none'" class="max-h-80 w-auto rounded-lg object-contain mx-auto" />` +
+              (alt ? `<figcaption class="text-[11px] text-slate-400 mt-1.5 text-center">${escapeHtml(alt)}</figcaption>` : ``) +
+            `</figure>`
+          );
+          return `@@IMG_${idx}@@`;
+        });
+
+        const linkTokens = [];
+        processed = processed.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, label, href) => {
+          const idx = linkTokens.length;
+          const safeHref = escapeHtml(href).replace(/'/g, "\\'");
+          const safeTitle = escapeHtml(label).replace(/'/g, "\\'");
+          linkTokens.push(
+            `<button type="button" onclick="openInPortalReader('${safeHref}', '${safeTitle}')" class="inline-flex items-center gap-1 text-[#38bdf8] hover:text-sky-300 underline font-semibold cursor-pointer text-left">` +
+              `<span>${escapeHtml(label)}</span><span class="text-[10px]">↗</span>` +
+            `</button>`
+          );
+          return `@@LNK_${idx}@@`;
+        });
+
+        let escaped = escapeHtml(processed)
+          .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-900 text-[#38bdf8] font-mono text-xs">$1</code>');
+
+        escaped = escaped.replace(/@@IMG_(\d+)@@/g, (_, idx) => imgTokens[Number(idx)] || "");
+        escaped = escaped.replace(/@@LNK_(\d+)@@/g, (_, idx) => linkTokens[Number(idx)] || "");
+
+        if (escaped.startsWith("### ")) {
+          return `<h4 class="text-base font-bold text-[#facc15] pt-2">${escaped.slice(4)}</h4>`;
+        }
+        if (escaped.startsWith("## ")) {
+          return `<h3 class="text-lg font-extrabold text-white pt-3 border-b border-slate-800 pb-1">${escaped.slice(3)}</h3>`;
+        }
+        if (escaped.startsWith("# ")) {
+          return `<h2 class="text-xl font-extrabold text-[#38bdf8] pt-2">${escaped.slice(2)}</h2>`;
+        }
+        if (escaped.startsWith("- ") || escaped.startsWith("* ")) {
+          return `<div class="pl-4 border-l-2 border-slate-700 text-slate-300 my-1">• ${escaped.slice(2)}</div>`;
+        }
+        return `<p class="text-slate-300 leading-relaxed">${escaped}</p>`;
+      }).join("");
+    }
+
+    async function fetchReadablePage(targetUrl, title = "") {
+      try {
+        const readerResp = await fetch(`https://r.jina.ai/${targetUrl}`, {
+          headers: { "Accept": "text/plain" }
+        });
+        if (readerResp.ok) {
+          const mdText = await readerResp.text();
+          if (mdText && mdText.trim().length > 60) {
+            return formatMarkdownToPortalHtml(mdText.slice(0, 18000), targetUrl);
+          }
+        }
+      } catch (e) {}
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      try {
+        const resp = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              role: "user",
+              parts: [{
+                text: `Provide a thorough, well-structured summary of the FRC resource "${title || targetUrl}" (${targetUrl}) using ONLY information available on or before ${CONFIG.cutoffDate}. Do not include any post-${CONFIG.cutoffDate} spoilers.`
+              }]
+            }]
+          })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          const fallbackMd = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (fallbackMd) {
+            return `
+              <div class="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs mb-3">
+                Direct cross-origin page fetch was restricted by the host site — displaying pre-${CONFIG.cutoffDate} portal reader digest:
+              </div>
+              ${formatMarkdownToPortalHtml(fallbackMd, targetUrl)}
+            `;
+          }
+        }
+      } catch (e) {}
+
+      return `<p class="text-slate-400">Unable to load page content inside the portal right now. Try searching specific rules in the Time-Locked AI Coach (Tab 4).</p>`;
+    }
+
+    const ARCHIVED_FRC_GAMES = [
+      {
+        year: 2022,
+        name: "RAPID REACT℠ presented by The Boeing Company",
+        summary: "Two alliances of three teams each compete to score cargo into lower and upper hubs and traverse the Hangar rungs during the Endgame.",
+        manualUrl: "https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf"
+      },
+      {
+        year: 2021,
+        name: "INFINITE RECHARGE℠ (At Home & Traditional)",
+        summary: "Alliances energize their Shield Generator by scoring Power Cells into Power Ports, spinning the Control Panel, and hanging on the Generator Switch.",
+        manualUrl: "https://firstfrc.blob.core.windows.net/frc2021/Manual/2021FRCGameManual.pdf"
+      },
+      {
+        year: 2020,
+        name: "INFINITE RECHARGE℠",
+        summary: "Robots collect yellow Power Cells and launch them into lower, outer, and inner ports while balancing on the Rendezvous Point.",
+        manualUrl: "https://firstfrc.blob.core.windows.net/frc2020/Manual/2020FRCGameManual.pdf"
+      },
+      {
+        year: 2019,
+        name: "DESTINATION: DEEP SPACE℠ presented by The Boeing Company",
+        summary: "Alliances place Hatch Panels and Cargo pods onto Rockets and Cargo Ships before climbing the HAB platform during a sandstorm-obscured start.",
+        manualUrl: "https://firstfrc.blob.core.windows.net/frc2019/Manual/2019FRCGameManual.pdf"
+      },
+      {
+        year: 2018,
+        name: "FIRST POWER UP℠",
+        summary: "Teams place yellow Power Cubes onto the Scale and Switches to tip ownership in their favor, activate Power Ups, and climb the Scale.",
+        manualUrl: "https://firstfrc.blob.core.windows.net/frc2018/Manual/2018FRCGameManual.pdf"
+      },
+      {
+        year: 2017,
+        name: "FIRST STEAMWORKS℠",
+        summary: "Alliances deliver Fuel into Boilers, transport plastic Gears to the Airship to spin rotors, and climb ropes before takeoff.",
+        manualUrl: "https://firstfrc.blob.core.windows.net/frc2017/Manual/2017FRCGameManual.pdf"
+      }
+    ];
+
+    window.openArchivedGameManual = function(year, url, name) {
+      const pdfFrame = document.getElementById("pdf-iframe");
+      const readerBox = document.getElementById("archive-native-reader");
+      if (!pdfFrame || !readerBox) return;
+      readerBox.classList.add("hidden");
+      pdfFrame.classList.remove("hidden");
+      pdfFrame.src = useGoogleDocsEmbed
+        ? `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`
+        : url;
+      showToast(`Loaded ${year} ${name} Manual inside portal.`);
+    };
+
+    async function loadArchiveNativeReader() {
+      const pdfFrame = document.getElementById("pdf-iframe");
+      const readerBox = document.getElementById("archive-native-reader");
+      if (!pdfFrame || !readerBox) return;
+
+      pdfFrame.classList.add("hidden");
+      readerBox.classList.remove("hidden");
+
+      readerBox.innerHTML = `
+        <div class="border-b border-slate-800 pb-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-mono text-[#a855f7] font-bold">PRE-2023 ARCHIVE DIRECTORY (IN-PORTAL)</span>
+            <h3 class="text-lg font-extrabold text-white">FIRST Robotics Competition — Archived Games (2017–2022)</h3>
+          </div>
+          <span class="text-xs text-slate-400">Click any game manual to open its PDF directly in this viewer</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${ARCHIVED_FRC_GAMES.map(g => `
+            <div class="bg-slate-900/90 border border-slate-800 hover:border-[#a855f7]/50 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded bg-[#a855f7]/15 border border-[#a855f7]/40 text-[#a855f7] font-mono text-xs font-bold">${g.year} SEASON</span>
+                  <span class="text-[11px] font-mono text-slate-500">Pre-2023 Approved</span>
+                </div>
+                <h4 class="text-sm font-bold text-white mb-1">${escapeHtml(g.name)}</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(g.summary)}</p>
+              </div>
+              <button
+                type="button"
+                onclick="openArchivedGameManual(${g.year}, '${g.manualUrl}', '${escapeHtml(g.name).replace(/'/g, "\\'")}')"
+                class="w-full px-3 py-2 rounded-xl bg-[#a855f7]/20 hover:bg-[#a855f7] text-purple-200 hover:text-slate-950 border border-[#a855f7]/40 text-xs font-bold transition cursor-pointer">
+                Open ${g.year} Game Manual PDF in Portal →
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    window.setArchiveRenderMode = function(mode) {
+      archiveRenderMode = mode;
+      const btnDirect = document.getElementById("btn-arch-direct");
+      const btnReader = document.getElementById("btn-arch-reader");
+      const pdfFrame = document.getElementById("pdf-iframe");
+      const readerBox = document.getElementById("archive-native-reader");
+
+      if (btnDirect && btnReader) {
+        if (mode === "direct") {
+          btnDirect.className = "px-3 py-1 rounded-lg bg-[#a855f7] text-slate-950 font-bold cursor-pointer";
+          btnReader.className = "px-3 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold cursor-pointer";
+        } else {
+          btnReader.className = "px-3 py-1 rounded-lg bg-[#a855f7] text-slate-950 font-bold cursor-pointer";
+          btnDirect.className = "px-3 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold cursor-pointer";
+        }
+      }
+      if (currentDocKey === "archive") {
+        if (mode === "reader") {
+          loadArchiveNativeReader();
+        } else {
+          if (readerBox) readerBox.classList.add("hidden");
+          if (pdfFrame) {
+            pdfFrame.classList.remove("hidden");
+            pdfFrame.src = IN_APP_DOCS.archive.url;
+          }
+        }
+      }
+    };
+
+    window.selectInAppDoc = function(key) {
+      currentDocKey = key;
+      localPdfBlobUrl = null;
+      const docObj = IN_APP_DOCS[key];
+      const pdfFrame = document.getElementById("pdf-iframe");
+      const readerBox = document.getElementById("archive-native-reader");
+
+      if (key === "archive" && archiveRenderMode === "reader") {
+        loadArchiveNativeReader();
+      } else {
+        if (readerBox) readerBox.classList.add("hidden");
+        if (pdfFrame) {
+          pdfFrame.classList.remove("hidden");
+          pdfFrame.src = buildViewerSrc(docObj);
+        }
+      }
+
+      const archiveBar = document.getElementById("archive-helper-bar");
+      if (archiveBar) {
+        archiveBar.classList.toggle("hidden", key !== "archive");
+      }
+
+      document.querySelectorAll(".doc-pill").forEach(btn => {
+        btn.classList.remove("border-2", "border-[#38bdf8]", "bg-slate-900");
+        btn.classList.add("border", "border-slate-700", "bg-slate-900/70");
+      });
+      const activeBtn = document.getElementById(`doc-btn-${key}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("border", "border-slate-700", "bg-slate-900/70");
+        activeBtn.classList.add("border-2", "border-[#38bdf8]", "bg-slate-900");
+      }
+      showToast(`Loaded "${docObj.label}" inside the portal.`);
+    };
+
+    window.togglePdfEmbedEngine = function() {
+      useGoogleDocsEmbed = !useGoogleDocsEmbed;
+      document.getElementById("pdf-mode-label").textContent = useGoogleDocsEmbed
+        ? "Viewer: Google Docs Embed (Anti-Block)"
+        : "Viewer: Direct Browser PDF";
+      if (localPdfBlobUrl) {
+        document.getElementById("pdf-iframe").src = localPdfBlobUrl;
+      } else if (currentDocKey !== "archive") {
+        document.getElementById("pdf-iframe").src = buildViewerSrc(IN_APP_DOCS[currentDocKey]);
+      }
+    };
+
+    window.loadLocalPdf = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      localPdfBlobUrl = URL.createObjectURL(file);
+      const readerBox = document.getElementById("archive-native-reader");
+      const pdfFrame = document.getElementById("pdf-iframe");
+      if (readerBox) readerBox.classList.add("hidden");
+      if (pdfFrame) {
+        pdfFrame.classList.remove("hidden");
+        pdfFrame.src = localPdfBlobUrl;
+      }
+      const archiveBar = document.getElementById("archive-helper-bar");
+      if (archiveBar) archiveBar.classList.add("hidden");
+      document.querySelectorAll(".doc-pill").forEach(btn => {
+        btn.classList.remove("border-2", "border-[#38bdf8]", "bg-slate-900");
+        btn.classList.add("border", "border-slate-700", "bg-slate-900/70");
+      });
+      showToast(`Loaded local PDF "${file.name}" inside the portal.`);
+    };
+
+    let aiChatHistory = [];
+
+    function appendAiBubble(role, text) {
+      const container = document.getElementById("ai-chat-messages");
+      if (!container) return;
+      const wrapper = document.createElement("div");
+      wrapper.className = role === "user" ? "flex items-start justify-end gap-3" : "flex items-start gap-3";
+
+      const formatted = escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
+        .replace(/\n/g, "<br>");
+
+      if (role === "user") {
+        wrapper.innerHTML = `
+          <div class="bg-[#38bdf8]/15 border border-[#38bdf8]/40 rounded-2xl rounded-tr-sm px-4 py-3 text-sm text-sky-100 max-w-2xl leading-relaxed">
+            ${formatted}
+          </div>
+          <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center shrink-0">YOU</div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#facc15] to-[#a855f7] text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">AI</div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-200 max-w-3xl leading-relaxed">
+            ${formatted}
+          </div>
+        `;
+      }
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    window.askAiPreset = function(promptText) {
+      const input = document.getElementById("ai-chat-input");
+      if (!input) return;
+      input.value = promptText;
+      sendAiMessage();
+    };
+
+    window.clearAiChat = function() {
+      aiChatHistory = [];
+      const container = document.getElementById("ai-chat-messages");
+      if (container) {
+        container.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#facc15] to-[#a855f7] text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">AI</div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-200 max-w-3xl leading-relaxed">
+              Chat cleared. Still strictly locked to pre-<strong class="text-[#facc15]">${CONFIG.cutoffDate}</strong> rules and knowledge!
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    window.sendAiMessage = async function() {
+      const input = document.getElementById("ai-chat-input");
+      const sendBtn = document.getElementById("ai-send-btn");
+      if (!input || !sendBtn) return;
+
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      input.value = "";
+      appendAiBubble("user", userText);
+      aiChatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Thinking...";
+
+      const typingId = "ai-typing-" + Date.now();
+      const container = document.getElementById("ai-chat-messages");
+      const typingEl = document.createElement("div");
+      typingEl.id = typingId;
+      typingEl.className = "flex items-start gap-3";
+      typingEl.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#facc15] to-[#a855f7] text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">AI</div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-xs font-mono text-slate-400 animate-pulse">
+          Checking pre-${CONFIG.cutoffDate} FRC rules &amp; manual...
+        </div>
+      `;
+      container.appendChild(typingEl);
+      container.scrollTop = container.scrollHeight;
+
+      const systemInstructionText = [
+        `You are the SlipStream 11727 FRC Mock Kickoff Rules & Strategy Coach.`,
+        `STRICT TEMPORAL CONTAINMENT RULE: Today is Kickoff Day (${CONFIG.cutoffDate}). You MUST act as if no events, robot builds, Everybot designs, Ri3D (Robot in 3 Days) reveals, team strategies, Q&A rulings, or match results after ${CONFIG.cutoffDate} exist.`,
+        `You MAY explain the official 2023 FRC CHARGED UP Game Manual rules, field dimensions, scoring values, Ranking Points, and general FRC mechanical/programming concepts known BEFORE ${CONFIG.cutoffDate}.`,
+        `If the user asks what robots won, what meta strategy emerged, what Ri3D/Everybot built, or anything occurring after ${CONFIG.cutoffDate}, politely refuse and remind them that post-kickoff spoilers are locked.`
+      ].join(" ");
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: aiChatHistory.slice(-10),
+        systemInstruction: {
+          parts: [{ text: systemInstructionText }]
+        }
+      };
+
+      let replyText = "";
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (replyText) break;
+        } catch (err) {
+          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        }
+      }
+
+      const typingNode = document.getElementById(typingId);
+      if (typingNode) typingNode.remove();
+
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Ask Time-Locked AI";
+
+      if (!replyText) {
+        replyText = "I couldn't reach the AI rules coach right now. Please try your question again in a moment.";
+      }
+
+      aiChatHistory.push({ role: "model", parts: [{ text: replyText }] });
+      appendAiBubble("model", replyText);
+    };
+
+    let searchEngineMode = "portal";
+
+    window.setSearchEngineMode = function(mode) {
+      searchEngineMode = mode;
+      const btnPortal = document.getElementById("btn-search-mode-portal");
+      const btnCse = document.getElementById("btn-search-mode-cse");
+      const resultsBox = document.getElementById("native-search-results");
+      const csePanel = document.getElementById("google-cse-panel");
+      const readerPanel = document.getElementById("in-portal-reader-panel");
+      const backBtn = document.getElementById("back-to-results-btn");
+
+      if (btnPortal && btnCse) {
+        if (mode === "portal") {
+          btnPortal.className = "px-3 py-1.5 rounded-lg bg-[#38bdf8] text-slate-950 text-xs font-bold cursor-pointer";
+          btnCse.className = "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer";
+          if (csePanel) csePanel.classList.add("hidden");
+          if (readerPanel) readerPanel.classList.add("hidden");
+          if (resultsBox) resultsBox.classList.remove("hidden");
+          if (backBtn) backBtn.classList.add("hidden");
+        } else {
+          btnCse.className = "px-3 py-1.5 rounded-lg bg-[#38bdf8] text-slate-950 text-xs font-bold cursor-pointer";
+          btnPortal.className = "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer";
+          if (resultsBox) resultsBox.classList.add("hidden");
+          if (readerPanel) readerPanel.classList.add("hidden");
+          if (backBtn) backBtn.classList.add("hidden");
+          if (csePanel) csePanel.classList.remove("hidden");
+          runSafeSearch();
+        }
+      }
+    };
+
+    window.triggerPresetSearch = function(query) {
+      const input = document.getElementById("search-input");
+      input.value = query;
+      window.updateLiveQueryPreview();
+      runSafeSearch();
+    };
+
+    window.openInPortalReader = async function(targetUrl, title) {
+      const resultsBox = document.getElementById("native-search-results");
+      const readerPanel = document.getElementById("in-portal-reader-panel");
+      const backBtn = document.getElementById("back-to-results-btn");
+      const status = document.getElementById("search-frame-status");
+
+      if (resultsBox) resultsBox.classList.add("hidden");
+      if (backBtn) backBtn.classList.remove("hidden");
+      if (status) status.textContent = `Reading inside portal: ${title || targetUrl}`;
+      if (readerPanel) {
+        readerPanel.classList.remove("hidden");
+        readerPanel.innerHTML = `
+          <div class="p-8 text-center text-xs font-mono text-slate-400 animate-pulse">
+            Fetching &amp; rendering "${escapeHtml(title || targetUrl)}" inside the portal...
+          </div>
+        `;
+        const articleHtml = await fetchReadablePage(targetUrl, title);
+        readerPanel.innerHTML = `
+          <div class="border-b border-slate-800 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono text-emerald-400 break-all">${escapeHtml(targetUrl)}</div>
+              <h3 class="text-lg font-extrabold text-white mt-0.5">${escapeHtml(title || "Portal Article View")}</h3>
+            </div>
+            <button onclick="resetSearchFrame()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-[#38bdf8] cursor-pointer shrink-0">
+              ← Back to Results
+            </button>
+          </div>
+          <div class="space-y-2 text-sm leading-relaxed">
+            ${articleHtml}
+          </div>
+        `;
+      }
+    };
+
+    window.resetSearchFrame = function() {
+      const resultsBox = document.getElementById("native-search-results");
+      const csePanel = document.getElementById("google-cse-panel");
+      const readerPanel = document.getElementById("in-portal-reader-panel");
+      const backBtn = document.getElementById("back-to-results-btn");
+      const status = document.getElementById("search-frame-status");
+
+      if (readerPanel) {
+        readerPanel.classList.add("hidden");
+        readerPanel.innerHTML = "";
+      }
+      if (searchEngineMode === "cse") {
+        if (csePanel) csePanel.classList.remove("hidden");
+        if (resultsBox) resultsBox.classList.add("hidden");
+      } else {
+        if (resultsBox) resultsBox.classList.remove("hidden");
+        if (csePanel) csePanel.classList.add("hidden");
+      }
+      if (backBtn) backBtn.classList.add("hidden");
+      if (status) status.textContent = `Showing pre-${CONFIG.cutoffDate} results inside this portal.`;
+    };
+
+    window.runSafeSearch = async function() {
+      const rawInput = document.getElementById("search-input").value;
+      const cleanQuery = sanitizeStudentSearchQuery(rawInput);
+      document.getElementById("search-input").value = cleanQuery;
+      window.updateLiveQueryPreview();
+
+      if (!cleanQuery && searchEngineMode !== "cse") {
+        showToast("Enter a rules or strategy search term first.");
+        return;
+      }
+
+      window.resetSearchFrame();
+      const cdOnly = document.getElementById("cd-only-toggle").checked;
+      const siteFilter = cdOnly ? " (site:chiefdelphi.com OR site:firstinspires.org)" : "";
+      const lockedQuery = `${cleanQuery || "FRC Robotics"}${siteFilter} before:${CONFIG.cutoffDate}`;
+
+      const resultsBox = document.getElementById("native-search-results");
+      const cseIframe = document.getElementById("google-cse-iframe");
+      const status = document.getElementById("search-frame-status");
+      const searchBtn = document.getElementById("search-submit-btn");
+
+      if (searchEngineMode === "cse" && cseIframe) {
+        cseIframe.src = `https://cse.google.com/cse?cx=017576662512468239146:omuauf_lfve&q=${encodeURIComponent(lockedQuery)}`;
+        if (status) status.textContent = `Embedded Google Search locked to: ${lockedQuery}`;
+        return;
+      }
+
+      if (searchBtn) {
+        searchBtn.disabled = true;
+        searchBtn.textContent = "Searching...";
+      }
+      if (status) status.textContent = `Searching Google (locked before:${CONFIG.cutoffDate}) inside portal...`;
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [{
+            text: `Search the web for: ${lockedQuery}\nReturn relevant FRC web pages and links published strictly before ${CONFIG.cutoffDate}.`
+          }]
+        }],
+        tools: [{ googleSearch: {} }],
+        systemInstruction: {
+          parts: [{
+            text: `You are a strict date-filtered search index locked to BEFORE ${CONFIG.cutoffDate}. Only surface sources and facts existing on or before ${CONFIG.cutoffDate}. Never include post-kickoff spoilers.`
+          }]
+        }
+      };
+
+      let sources = [];
+      let summaryText = "";
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          const candidate = data?.candidates?.[0];
+          summaryText = candidate?.content?.parts?.[0]?.text || "";
+          const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+          sources = attributions
+            .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+            .filter(s => s.uri && s.title);
+          if (sources.length || summaryText) break;
+        } catch (err) {
+          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        }
+      }
+
+      if (searchBtn) {
+        searchBtn.disabled = false;
+        searchBtn.textContent = "Search Inside Portal";
+      }
+
+      const uniqueSources = [];
+      const seenUris = new Set();
+      for (const s of sources) {
+        if (!seenUris.has(s.uri)) {
+          seenUris.add(s.uri);
+          uniqueSources.push(s);
+        }
+      }
+
+      // Also extract any [Title](https://...) or raw URLs from summaryText when groundingAttributions is empty
+      if (uniqueSources.length === 0 && summaryText) {
+        const lines = summaryText.split("\n");
+        let lastHeading = "";
+        for (const line of lines) {
+          const headingMatch = line.match(/^\d+\.\s+\*\*(.+?)\*\*/);
+          if (headingMatch) lastHeading = headingMatch[1].trim();
+          const mdLinkRegex = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+          let m;
+          while ((m = mdLinkRegex.exec(line)) !== null) {
+            const linkLabel = m[1].trim();
+            const linkUri = m[2].trim();
+            if (!seenUris.has(linkUri)) {
+              seenUris.add(linkUri);
+              const displayTitle = linkLabel.startsWith("http") && lastHeading ? lastHeading : linkLabel;
+              uniqueSources.push({ uri: linkUri, title: displayTitle });
+            }
+          }
+        }
+      }
+
+      if (status) {
+        status.textContent = `Showing ${uniqueSources.length} pre-${CONFIG.cutoffDate} portal result${uniqueSources.length === 1 ? "" : "s"} (click any card to read & view images inside portal).`;
+      }
+
+      if (!resultsBox) return;
+      if (uniqueSources.length > 0) {
+        resultsBox.innerHTML = uniqueSources.map((src) => `
+          <div class="bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-[#38bdf8]/50 rounded-xl p-4 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-mono text-emerald-400 truncate mb-0.5">${escapeHtml(src.uri)}</div>
+              <h4 class="text-sm font-bold text-white truncate">${escapeHtml(src.title)}</h4>
+            </div>
+            <button
+              onclick="openInPortalReader('${escapeHtml(src.uri).replace(/'/g, "\\'")}', '${escapeHtml(src.title).replace(/'/g, "\\'")}')"
+              class="px-3.5 py-2 rounded-xl bg-[#38bdf8]/15 hover:bg-[#38bdf8] text-[#38bdf8] hover:text-slate-950 border border-[#38bdf8]/40 text-xs font-bold transition cursor-pointer shrink-0">
+              Read Inside Portal →
+            </button>
+          </div>
+        `).join("");
+      } else if (summaryText) {
+        resultsBox.innerHTML = `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 leading-relaxed space-y-2">
+            ${formatMarkdownToPortalHtml(summaryText)}
+          </div>
+        `;
+      } else {
+        resultsBox.innerHTML = `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 text-sm text-slate-400">
+            No pre-${CONFIG.cutoffDate} results returned. Try broader FRC keywords or ask the Time-Locked AI Coach in Tab 4.
+          </div>
+        `;
+      }
+    };
+
+    const WORKSHEET_IDS = [
+      "ws-meta-names", "ws-meta-subteam",
+      "ws-1-1", "ws-1-2", "ws-1-3",
+      "ws-2-1", "ws-2-2", "ws-2-3",
+      "ws-3-1", "ws-3-2", "ws-3-3",
+      "ws-4-1", "ws-4-2", "ws-4-3",
+      "ws-5-1", "ws-5-2", "ws-5-3"
+    ];
+
+    function loadWorksheet() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem("slipstream_2023_worksheet")) || {};
+      } catch (e) {}
+      WORKSHEET_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && saved[id] !== undefined) el.value = saved[id];
+      });
+    }
+
+    function saveWorksheet() {
+      const payload = {};
+      WORKSHEET_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) payload[id] = el.value;
+      });
+      localStorage.setItem("slipstream_2023_worksheet", JSON.stringify(payload));
+      const badge = document.getElementById("ws-save-status");
+      if (badge) {
+        badge.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+    }
+
+    WORKSHEET_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", saveWorksheet);
+    });
+    loadWorksheet();
+
+    function buildWorksheetText() {
+      const g = id => (document.getElementById(id)?.value || "").trim() || "(Blank)";
+      return [
+        "====================================================================",
+        "SLIPSTREAM 11727 — OFFICIAL FRC KICKOFF WORKSHEET (2023 CHARGED UP)",
+        `Team Members: ${g("ws-meta-names")} | Subteam: ${g("ws-meta-subteam")}`,
+        "====================================================================",
+        "",
+        "SECTION 1: GAME OVERVIEW & MATCH STRUCTURE",
+        `1.1 Primary Objective & Scoring Elements:\n${g("ws-1-1")}\n`,
+        `1.2 Match Periods & Timing:\n${g("ws-1-2")}\n`,
+        `1.3 Ranking Points (RPs):\n${g("ws-1-3")}\n`,
+        "SECTION 2: SCORING & MAXIMUM POINTS ANALYSIS",
+        `2.1 Autonomous Scoring & Mobility/Charge Station:\n${g("ws-2-1")}\n`,
+        `2.2 Teleop Grid & Link Point Values:\n${g("ws-2-2")}\n`,
+        `2.3 Endgame Charge Station & Max Alliance Score:\n${g("ws-2-3")}\n`,
+        "SECTION 3: FIELD ELEMENTS, ZONES & INTERACTIONS",
+        `3.1 Key Field Elements & Dimensions:\n${g("ws-3-1")}\n`,
+        `3.2 Protected Zones & Starting Configurations:\n${g("ws-3-2")}\n`,
+        `3.3 Game Piece Staging & Substation Rules:\n${g("ws-3-3")}\n`,
+        "SECTION 4: ROBOT RULES & CONSTRAINTS",
+        `4.1 Size, Perimeter & Extension Limits:\n${g("ws-4-1")}\n`,
+        `4.2 Weight, Bumpers & Game Piece Possession Limits:\n${g("ws-4-2")}\n`,
+        `4.3 Critical Fouls, Tech Fouls & Card Penalties:\n${g("ws-4-3")}\n`,
+        "SECTION 5: STRATEGY & SUBTEAM TAKEAWAYS",
+        `5.1 Top 3 Priorities for a Competitive Robot:\n${g("ws-5-1")}\n`,
+        `5.2 Biggest Strategic Trade-Offs:\n${g("ws-5-2")}\n`,
+        `5.3 Immediate Subteam Action Items:\n${g("ws-5-3")}`
+      ].join("\n");
+    }
+
+    window.copyWorksheetText = function() {
+      const text = buildWorksheetText();
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast("Completed Kickoff Worksheet copied to clipboard!");
+    };
+
+    window.exportWorksheetTxt = function() {
+      const blob = new Blob([buildWorksheetText()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "SlipStream_11727_2023_Kickoff_Worksheet.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded Kickoff Worksheet (.TXT)!");
+    };
+
+    window.clearWorksheet = function() {
+      WORKSHEET_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      saveWorksheet();
+      showToast("Kickoff Worksheet cleared.");
+    };
+
+    let currentChannel = "all";
+    const pad = document.getElementById("scratchpad");
+    const checklistContainer = document.getElementById("checklist-items");
+
+    const DEFAULT_CHECKLIST = [
+      "Identify all 4 Ranking Points (Win, Tie, Sustainability, Activation)",
+      "Verify frame perimeter, starting config & max extension limits",
+      "Measure Grid node heights (Hybrid, Mid, High) & reach geometry",
+      "Compare Cube vs. Cone intake & scoring cycle trade-offs",
+      "Calculate Charge Station Auto vs. Endgame points (Docked vs. Engaged)",
+      "Note protected Substation & Community fouls / G-rules",
+      "Draft Day-1 robot capability priorities & subteam action items"
+    ];
+
+    function loadScratchpad(channel) {
+      if (!pad) return;
+      pad.value = localStorage.getItem(`slipstream_2023_notes_${channel}`) || "";
+    }
+
+    if (pad) {
+      pad.addEventListener("input", () => {
+        localStorage.setItem(`slipstream_2023_notes_${currentChannel}`, pad.value);
+        const indicator = document.getElementById("save-indicator");
+        if (indicator) {
+          indicator.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+      });
+    }
+
+    window.switchNoteChannel = function(channel, btn) {
+      currentChannel = channel;
+      document.querySelectorAll(".subteam-btn").forEach(b => {
+        b.classList.remove("active", "bg-[#38bdf8]/20", "text-[#38bdf8]", "border-[#38bdf8]/40");
+        b.classList.add("bg-slate-900", "text-slate-400", "border-slate-700");
+      });
+      if (btn) {
+        btn.classList.add("active", "bg-[#38bdf8]/20", "text-[#38bdf8]", "border-[#38bdf8]/40");
+        btn.classList.remove("bg-slate-900", "text-slate-400", "border-slate-700");
+      }
+      loadScratchpad(channel);
+    };
+
+    window.copyNotesToClipboard = function() {
+      if (!pad) return;
+      pad.select();
+      document.execCommand("copy");
+      showToast("Subteam notes copied to clipboard!");
+    };
+
+    window.downloadNotesTxt = function() {
+      if (!pad) return;
+      const blob = new Blob([pad.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `SlipStream_11727_2023_${currentChannel}_notes.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    function renderChecklist() {
+      if (!checklistContainer) return;
+      let checkedState = [];
+      try {
+        checkedState = JSON.parse(localStorage.getItem("slipstream_2023_checklist")) || [];
+      } catch (e) {}
+      checklistContainer.innerHTML = "";
+      DEFAULT_CHECKLIST.forEach((item, idx) => {
+        const isChecked = !!checkedState[idx];
+        const label = document.createElement("label");
+        label.className = "flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 cursor-pointer transition";
+        label.innerHTML = `
+          <input type="checkbox" ${isChecked ? "checked" : ""} class="mt-0.5 rounded bg-slate-800 border-slate-600 text-[#38bdf8]" />
+          <span class="text-xs leading-relaxed ${isChecked ? "line-through text-slate-500" : "text-slate-200"}">${item}</span>
+        `;
+        label.querySelector("input").addEventListener("change", (e) => {
+          checkedState[idx] = e.target.checked;
+          localStorage.setItem("slipstream_2023_checklist", JSON.stringify(checkedState));
+          renderChecklist();
+        });
+        checklistContainer.appendChild(label);
+      });
+    }
+
+    loadScratchpad("all");
+    renderChecklist();
+
+    let toastTimeout;
+    window.showToast = function(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-msg");
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add("hidden"), 3500);
+    };
+
+    window.openConfigModal = function() {
+      document.getElementById("admin-gate-view").classList.remove("hidden");
+      document.getElementById("admin-unlocked-view").classList.add("hidden");
+      document.getElementById("gate-passcode-input").value = "";
+      document.getElementById("gate-error").classList.add("hidden");
+
+      const modal = document.getElementById("config-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("gate-passcode-input").focus(), 50);
+    };
+
+    window.unlockAdminSettings = function() {
+      const entered = document.getElementById("gate-passcode-input").value.trim();
+      if (entered !== CONFIG.passcode) {
+        document.getElementById("gate-error").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("gate-error").classList.add("hidden");
+      document.getElementById("admin-gate-view").classList.add("hidden");
+      document.getElementById("admin-unlocked-view").classList.remove("hidden");
+
+      document.getElementById("cfg-title").value = CONFIG.eventTitle;
+      document.getElementById("cfg-date").value = CONFIG.cutoffDate;
+      document.getElementById("cfg-new-passcode").value = "";
+    };
+
+    window.releaseSessionLock = function() {
+      kioskLockArmed = false;
+      updateLockStatusPill();
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      closeConfigModal();
+      showToast("Mentor unlocked session — Kiosk Lock released.");
+    };
+
+    window.closeConfigModal = function() {
+      const modal = document.getElementById("config-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.saveConfig = async function() {
+      CONFIG.eventTitle = document.getElementById("cfg-title").value.trim() || CONFIG.eventTitle;
+      CONFIG.cutoffDate = document.getElementById("cfg-date").value || CONFIG.cutoffDate;
+
+      const newPass = document.getElementById("cfg-new-passcode").value.trim();
+      if (newPass) {
+        CONFIG.passcode = newPass;
+      }
+
+      localStorage.setItem("slipstream_2023_config", JSON.stringify(CONFIG));
+      applyConfigToUI();
+
+      const fbJsonInput = document.getElementById("cfg-firebase-json").value.trim();
+      if (fbJsonInput && !fbConnected) {
+        await initFirebaseFromString(fbJsonInput, false);
+      }
+
+      if (fbConnected && fbDb) {
+        try {
+          await setDoc(doc(fbDb, "mock_kickoff", "config"), {
+            eventTitle: CONFIG.eventTitle,
+            cutoffDate: CONFIG.cutoffDate,
+            passcode: CONFIG.passcode,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          showToast("Settings & passcode synced across all connected laptops!");
+        } catch (err) {
+          showToast("Saved locally (check Firestore security rules for cloud write).");
+        }
+      } else {
+        showToast("Mock Kickoff settings saved locally!");
+      }
+
+      closeConfigModal();
+    };
+  </script>
+</body>
+</html>
