@@ -343,6 +343,9 @@
     </button>
     <button data-tab="search" onclick="switchTab('search', this)" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">5. Wayback Web Search</button>
     <button data-tab="notes" onclick="switchTab('notes', this)" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">6. Notes &amp; Checklist</button>
+    <button data-tab="parts" onclick="switchTab('parts', this)" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-orange-400"></span><span>7. Parts &amp; Vendors</span>
+    </button>
     <div class="ml-auto hidden xl:flex items-center gap-2 text-xs text-slate-400">
       <span>Focus Breaks:</span>
       <span id="header-leave-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 font-mono font-bold">0</span>
@@ -508,9 +511,10 @@
             <h2 class="text-lg font-bold text-white">Wayback Machine Pre-Kickoff Search</h2>
             <p class="text-xs sm:text-sm text-slate-400">Every page opens as its <strong class="a1-text">Internet Archive</strong> snapshot from on or before <code class="px-1.5 py-0.5 rounded bg-slate-900 text-[#38bdf8] font-mono" data-bind="cutoff"></code>, rendered inside this portal.</p>
           </div>
-          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
-            <button id="btn-search-mode-portal" onclick="setSearchEngineMode('portal')" class="px-3 py-1.5 rounded-lg bg-[#38bdf8] text-slate-950 text-xs font-bold cursor-pointer">AI Discovery + Wayback</button>
-            <button id="btn-search-mode-wayback" onclick="setSearchEngineMode('wayback')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer">Wayback URL / CDX Index</button>
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+            <button id="btn-search-mode-portal" onclick="setSearchEngineMode('portal')" class="px-3 py-1.5 rounded-lg bg-[#38bdf8] text-slate-950 text-xs font-bold cursor-pointer">AI Google → Wayback</button>
+            <button id="btn-search-mode-google" onclick="setSearchEngineMode('google')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer">Google (Date-Locked)</button>
+            <button id="btn-search-mode-wayback" onclick="setSearchEngineMode('wayback')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer">Wayback URL / CDX</button>
           </div>
         </div>
         <div class="flex flex-col sm:flex-row gap-2.5">
@@ -550,6 +554,17 @@
             <p class="text-slate-400 leading-relaxed">Each result resolves its closest Wayback Machine capture on or before the cutoff and is rendered as text &amp; images inside the portal. Links inside pages open in this same reader — never in a new tab.</p>
           </div>
         </div>
+        <div id="google-cse-panel" class="hidden flex-1 flex flex-col bg-slate-950">
+          <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+            <span class="text-slate-300 shrink-0 font-semibold">Open any URL in Wayback (≤ <span data-bind="cutoff"></span>):</span>
+            <input type="text" id="cse-wayback-url" onkeydown="if(event.key==='Enter') openCseUrlInWayback()" placeholder="Paste a URL from the Google results below…"
+              class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-[#38bdf8]" />
+            <button onclick="openCseUrlInWayback()" class="px-3 py-1.5 rounded-lg bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-bold cursor-pointer shrink-0">Open in Wayback →</button>
+          </div>
+          <iframe id="google-cse-iframe" class="w-full flex-1 min-h-[450px] border-0 bg-white"
+            src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"
+            title="Date-locked Google Search (popups disabled)"></iframe>
+        </div>
         <div id="in-portal-reader-panel" class="hidden flex-1 min-h-[430px] max-h-[64vh] overflow-y-auto p-5 sm:p-6 bg-slate-950 text-slate-200 space-y-4"></div>
       </div>
     </section>
@@ -582,6 +597,60 @@
           </div>
           <div id="checklist-items" class="space-y-2 flex-1"></div>
         </div>
+      </div>
+    </section>
+    <!-- TAB 7: INSTANT PARTS CATALOG & TIME-MACHINE VENDOR BROWSER -->
+    <section id="tab-parts" class="tab-content hidden flex-1 flex-col gap-4">
+      <div class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-300 text-xs font-bold mb-1">
+              ⚡ Instant Parts Catalog + 🔒 Wayback ≤ <span data-bind="cutoff"></span>
+            </div>
+            <h2 class="text-lg font-bold text-white">Parts, Gears &amp; Vendors (Instant + Wayback)</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Type to filter 70+ major FRC parts &amp; specs <strong class="text-white">instantly</strong> (only parts released by <span data-bind="year"></span> are shown). Need something else? Hit <strong class="text-orange-300">Search Wayback / Google</strong> or click a vendor to browse its frozen site.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+            <button id="parts-tab-instant" onclick="setPartsSubmode('instant')" class="px-3 py-1.5 rounded-lg bg-orange-400 text-slate-950 text-xs font-bold cursor-pointer">⚡ Instant Catalog</button>
+            <button id="parts-tab-google" onclick="setPartsSubmode('google')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer">🌐 Google → Wayback</button>
+          </div>
+        </div>
+        <div id="vendor-pills" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <select id="parts-vendor" onchange="filterInstantCatalog()" class="px-3 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm sm:w-52"></select>
+          <input type="text" id="parts-input" oninput="filterInstantCatalog()" onkeydown="if(event.key==='Enter') runPartsSearch()" placeholder="Instant search (e.g. 20dp gear, neo, swerve, #25 chain, htd belt, bearing) or paste a URL…"
+            class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-[#38bdf8]" />
+          <button id="parts-search-btn" onclick="runPartsSearch()" class="px-5 py-3 rounded-xl bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-sm transition cursor-pointer whitespace-nowrap">Deep Wayback Search</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="parts-chips"></div>
+      </div>
+
+      <div class="flex-1 min-h-[560px] bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+        <div class="bg-slate-900 border-b border-slate-800 px-3 py-2 flex flex-wrap items-center gap-2 text-xs">
+          <button onclick="partsNav(-1)" id="parts-back" title="Back" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">←</button>
+          <button onclick="partsNav(1)" id="parts-fwd" title="Forward" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">→</button>
+          <button onclick="partsShowResults()" title="Catalog / Results" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">☰ Catalog</button>
+          <span id="parts-capture" class="hidden px-2 py-0.5 rounded a1-chip font-mono text-[10px] font-bold"></span>
+          <span id="parts-url" class="flex-1 min-w-0 truncate font-mono text-slate-400">Instant catalog ready — type above or click a vendor.</span>
+          <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+            <button id="parts-mode-visual" onclick="setPartsMode('visual')" class="px-2.5 py-1 rounded bg-[#38bdf8] text-slate-950 font-bold cursor-pointer">Visual</button>
+            <button id="parts-mode-reader" onclick="setPartsMode('reader')" class="px-2.5 py-1 rounded text-slate-300 font-bold cursor-pointer">Text</button>
+          </div>
+        </div>
+        <div id="parts-results" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-3 max-h-[75vh]"></div>
+        <div id="parts-google-panel" class="hidden flex-1 flex flex-col bg-slate-950">
+          <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+            <span class="text-slate-300 shrink-0 font-semibold">Open URL in Wayback (≤ <span data-bind="cutoff"></span>):</span>
+            <input type="text" id="parts-google-url" onkeydown="if(event.key==='Enter') openPartsGoogleUrl()" placeholder="Paste a product URL from Google results below…"
+              class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-orange-400" />
+            <button onclick="openPartsGoogleUrl()" class="px-3 py-1.5 rounded-lg bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold cursor-pointer shrink-0">Open Frozen Page →</button>
+          </div>
+          <iframe id="parts-google-iframe" class="w-full flex-1 min-h-[500px] border-0 bg-white"
+            src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"
+            title="Date-locked Google Parts Search (popups disabled)"></iframe>
+        </div>
+        <iframe id="parts-frame" class="hidden w-full flex-1 min-h-[560px] border-0 bg-white" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Archived vendor page"></iframe>
+        <div id="parts-reader" class="hidden flex-1 min-h-[520px] max-h-[75vh] overflow-y-auto p-5 sm:p-6 bg-slate-950 text-slate-200 space-y-2"></div>
       </div>
     </section>
   </main>
@@ -829,7 +898,7 @@
       renderChecklist();
       loadScratchpad(currentChannel);
       updateLiveQueryPreview();
-      if (yearChanged) resetSearchResults();
+      if (yearChanged) { resetSearchResults(); resetParts(); }
 
       docsNeedLoad = true;
       if (!$("tab-docs").classList.contains("hidden")) selectInAppDoc(currentDocKey === "archive" ? "archive" : "manual");
@@ -1352,42 +1421,83 @@
       const on = "px-3 py-1.5 rounded-lg bg-[#38bdf8] text-slate-950 text-xs font-bold cursor-pointer";
       const off = "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer";
       $("btn-search-mode-portal").className = mode === "portal" ? on : off;
+      $("btn-search-mode-google").className = mode === "google" ? on : off;
       $("btn-search-mode-wayback").className = mode === "wayback" ? on : off;
       resetSearchFrame();
+      if (mode === "google") runSafeSearch();
+    };
+    window.openCseUrlInWayback = function () {
+      const u = ($("cse-wayback-url").value || "").trim();
+      if (!u) return showToast("Paste a URL from the Google results first.");
+      openInPortalReader(/^https?:/i.test(u) ? u : "https://" + u, u);
     };
 
+    // ---- STRICT time-lock: only ever use a capture whose timestamp is <= cutoff (never the "nearest" later one)
+    const cutoffTs = () => SEASON.cutoffDate.replace(/-/g, "") + "235959";
+    async function fetchT(url, ms = 20000, opts = {}) {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), ms);
+      try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(t); }
+    }
+    const snapCache = new Map();
+    async function strictSnapshot(rawUrl) {
+      let clean = String(rawUrl || "").trim()
+        .replace(/^https?:\/\/web\.archive\.org\/web\/\d+(?:[a-z]{2}_)?\//i, "")
+        .replace(/#.*$/, "");
+      if (!clean) return null;
+      if (!/^https?:\/\//i.test(clean)) clean = "https://" + clean;
+      const key = cutoffTs() + "|" + clean;
+      if (snapCache.has(key)) return snapCache.get(key);
+      const variants = [clean];
+      if (/\/$/.test(clean)) variants.push(clean.replace(/\/$/, "")); else if (!/\?/.test(clean)) variants.push(clean + "/");
+      let result = null;
+      for (const v of variants) {
+        try {
+          const r = await fetchT(`https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(v)}&to=${cutoffTs()}&output=json&fl=timestamp,original&filter=statuscode:200&limit=-1`, 15000);
+          if (!r.ok) continue;
+          const rows = await r.json();
+          const last = Array.isArray(rows) ? rows.filter(x => /^\d{14}$/.test(x[0])).pop() : null;
+          if (last && last[0] <= cutoffTs()) { result = { ts: last[0], url: last[1] }; break; }
+        } catch (e) {}
+      }
+      snapCache.set(key, result);
+      return result;
+    }
     async function resolveWaybackSnapshot(targetUrl) {
-      const cutoffTs = SEASON.cutoffDate.replace(/-/g, "") + "235959";
-      const clean = targetUrl.replace(/^https?:\/\/web\.archive\.org\/web\/\d+(?:id_|im_|js_|cs_)?\//i, "");
-      try {
-        const r = await fetch(`https://archive.org/wayback/available?url=${encodeURIComponent(clean)}&timestamp=${cutoffTs}`);
-        if (r.ok) {
-          const j = await r.json();
-          const c = j?.archived_snapshots?.closest;
-          if (c && c.available && c.url && c.timestamp <= cutoffTs) {
-            return { waybackUrl: c.url.replace(/^http:\/\//i, "https://"), timestamp: c.timestamp, ok: true };
-          }
-        }
-      } catch (e) {}
-      return { waybackUrl: `https://web.archive.org/web/${cutoffTs}/${clean}`, timestamp: cutoffTs, ok: false };
+      const s = await strictSnapshot(targetUrl);
+      if (!s) return null;
+      return { waybackUrl: `https://web.archive.org/web/${s.ts}id_/${s.url}`, timestamp: s.ts, url: s.url };
+    }
+    // Drop any AI-suggested page that has no capture on/before the cutoff (it may not have existed yet = spoiler)
+    async function verifyCaptures(list, max = 10) {
+      const checked = await Promise.all(list.slice(0, max).map(async r => {
+        const s = await strictSnapshot(r.uri);
+        return s ? { ...r, ts: s.ts } : null;
+      }));
+      return checked.filter(Boolean);
+    }
+    function noCaptureHtml() {
+      return `<div class="px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">The Wayback Machine has no capture of this page from on or before <strong>${SEASON.cutoffDate}</strong>. It probably didn't exist yet, so it is hidden to prevent spoilers.</div>`;
     }
     function fmtWbTs(ts) { return ts && ts.length >= 8 ? `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}` : SEASON.cutoffDate; }
     function resolveRelativeUrl(raw, base) { try { return new URL(raw, base).href; } catch (e) { return raw; } }
 
-    function formatMarkdownToPortalHtml(mdText, baseUrl = "") {
+    function formatMarkdownToPortalHtml(mdText, baseUrl = "", opts = {}) {
+      const attr = opts.attr || "data-portal";
       return mdText.split("\n").map(rawLine => {
         const line = rawLine.trim();
         if (!line) return `<div class="h-2"></div>`;
         const imgs = [], links = [];
         let p = line.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, alt, src) => {
-          const full = resolveRelativeUrl(src, baseUrl);
+          let full = resolveRelativeUrl(src, baseUrl);
+          if (opts.ts && /^https?:/i.test(full) && !/web\.archive\.org/i.test(full)) full = `https://web.archive.org/web/${opts.ts}im_/${full}`;
           imgs.push(`<figure class="my-3 bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 inline-block max-w-full"><img src="${escapeHtml(full)}" alt="${escapeHtml(alt)}" loading="lazy" draggable="false" onerror="this.closest('figure').style.display='none'" class="max-h-80 w-auto rounded-lg object-contain mx-auto" />${alt ? `<figcaption class="text-[11px] text-slate-400 mt-1.5 text-center">${escapeHtml(alt)}</figcaption>` : ""}</figure>`);
           return `@@IMG_${imgs.length - 1}@@`;
         });
         p = p.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, label, href) => {
           const full = resolveRelativeUrl(href, baseUrl);
           if (!/^https?:/i.test(full)) return label;
-          links.push(`<button type="button" data-portal-url="${escapeHtml(full)}" data-portal-title="${escapeHtml(label)}" class="inline text-[#38bdf8] hover:text-sky-300 underline font-semibold cursor-pointer text-left">${escapeHtml(label)}</button>`);
+          links.push(`<button type="button" ${attr}-url="${escapeHtml(full)}" ${attr}-title="${escapeHtml(label)}" class="inline text-[#38bdf8] hover:text-sky-300 underline font-semibold cursor-pointer text-left">${escapeHtml(label)}</button>`);
           return `@@LNK_${links.length - 1}@@`;
         });
         let h = escapeHtml(p)
@@ -1405,13 +1515,14 @@
 
     async function fetchReadablePage(targetUrl, title = "") {
       const wb = await resolveWaybackSnapshot(targetUrl);
+      if (!wb) return noCaptureHtml();
       const snap = fmtWbTs(wb.timestamp);
       try {
-        const r = await fetch(`https://r.jina.ai/${wb.waybackUrl}`, { headers: { "Accept": "text/plain" } });
+        const r = await fetchT(`https://r.jina.ai/${wb.waybackUrl}`, 30000, { headers: { "Accept": "text/plain" } });
         if (r.ok) {
           const md = await r.text();
           if (md && md.trim().length > 60 && !md.includes("Wayback Machine has not archived that URL")) {
-            return `<div class="px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs mb-3"><strong>Wayback snapshot:</strong> frozen capture from <code class="font-mono a1-text">${snap}</code> (≤ ${SEASON.cutoffDate})</div>${formatMarkdownToPortalHtml(md.slice(0, 20000), wb.waybackUrl)}`;
+            return `<div class="px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs mb-3"><strong>Wayback snapshot:</strong> frozen capture from <code class="font-mono a1-text">${snap}</code> (≤ ${SEASON.cutoffDate})</div>${formatMarkdownToPortalHtml(md.slice(0, 20000), wb.url, { ts: wb.timestamp })}`;
           }
         }
       } catch (e) {}
@@ -1446,11 +1557,16 @@
       const clean = sanitizeQuery($("search-input").value);
       $("search-input").value = clean;
       updateLiveQueryPreview();
-      if (!clean) { showToast("Enter keywords or a URL/domain."); return; }
+      if (!clean && searchEngineMode !== "google") { showToast("Enter keywords or a URL/domain."); return; }
       resetSearchFrame();
       const site = $("cd-only-toggle").checked ? " (site:chiefdelphi.com OR site:firstinspires.org)" : "";
-      const locked = `${clean}${site} before:${SEASON.cutoffDate}`;
+      const locked = `${clean || "FRC Robotics"}${site} before:${SEASON.cutoffDate}`;
       const btn = $("search-submit-btn"), status = $("search-frame-status"), box = $("native-search-results");
+      if (searchEngineMode === "google") {
+        $("google-cse-iframe").src = `https://cse.google.com/cse?cx=017576662512468239146:omuauf_lfve&q=${encodeURIComponent(locked)}`;
+        status.textContent = `Google Search locked to: ${locked} — popups disabled; paste any URL above to open its Wayback snapshot.`;
+        return;
+      }
       btn.disabled = true; btn.textContent = "Searching…";
       status.textContent = `Searching Wayback Machine (≤ ${SEASON.cutoffDate})…`;
 
@@ -1469,6 +1585,8 @@
         while ((m = re.exec(summary)) !== null) {
           if (!/vertexaisearch|google\.com\/url/i.test(m[2])) ai.push({ uri: m[2], title: m[1] });
         }
+        status.textContent = `Verifying results existed on or before ${SEASON.cutoffDate}…`;
+        ai = await verifyCaptures(ai);
       }
       btn.disabled = false; btn.textContent = "Search Wayback (Locked)";
 
@@ -1498,6 +1616,7 @@
       if ($("tab-search").classList.contains("hidden")) switchTab("search");
       const reader = $("in-portal-reader-panel");
       $("native-search-results").classList.add("hidden");
+      $("google-cse-panel").classList.add("hidden");
       reader.classList.remove("hidden");
       $("back-to-results-btn").classList.remove("hidden");
       $("search-frame-status").textContent = `Resolving Wayback snapshot (≤ ${SEASON.cutoffDate})…`;
@@ -1510,9 +1629,470 @@
     window.resetSearchFrame = function () {
       const reader = $("in-portal-reader-panel");
       reader.classList.add("hidden"); reader.innerHTML = "";
-      $("native-search-results").classList.remove("hidden");
+      $("native-search-results").classList.toggle("hidden", searchEngineMode === "google");
+      $("google-cse-panel").classList.toggle("hidden", searchEngineMode !== "google");
       $("back-to-results-btn").classList.add("hidden");
-      $("search-frame-status").textContent = `Ready — results are locked to ≤ ${SEASON.cutoffDate}.`;
+      $("search-frame-status").textContent = searchEngineMode === "google"
+        ? `Google Search locked to ≤ ${SEASON.cutoffDate} (popups disabled).`
+        : `Ready — results are locked to ≤ ${SEASON.cutoffDate}.`;
+    };
+
+    // =====================================================================
+    //  PARTS & VENDOR BROWSER
+    //  Pages come from the newest Wayback capture <= cutoff and render in a locked-down sandbox:
+    //  original scripts removed, every resource forced through web.archive.org (CSP), links routed back here.
+    // =====================================================================
+    const VENDORS = [
+      { id: "andymark", name: "AndyMark", domain: "andymark.com", home: "https://www.andymark.com/", prefixes: ["www.andymark.com/products/*", "www.andymark.com/categories/*"] },
+      { id: "rev", name: "REV Robotics", domain: "revrobotics.com", home: "https://www.revrobotics.com/", prefixes: ["www.revrobotics.com/rev-*", "www.revrobotics.com/frc/*"] },
+      { id: "wcp", name: "WCP", domain: "wcproducts.com", home: "https://wcproducts.com/", prefixes: ["wcproducts.com/products/*", "wcproducts.com/collections/*"] },
+      { id: "vex", name: "VEX Robotics", domain: "vexrobotics.com", home: "https://www.vexrobotics.com/vexpro/", prefixes: ["www.vexrobotics.com/vexpro/*", "www.vexrobotics.com/*"] },
+      { id: "ctre", name: "CTR Electronics", domain: "ctr-electronics.com", home: "https://store.ctr-electronics.com/", prefixes: ["store.ctr-electronics.com/*"] },
+      { id: "sds", name: "Swerve Drive Specialties", domain: "swervedrivespecialties.com", home: "https://www.swervedrivespecialties.com/", prefixes: ["www.swervedrivespecialties.com/products/*", "www.swervedrivespecialties.com/collections/*"] },
+      { id: "thrifty", name: "The Thrifty Bot", domain: "thethriftybot.com", home: "https://www.thethriftybot.com/", prefixes: ["www.thethriftybot.com/products/*", "www.thethriftybot.com/collections/*"] },
+      { id: "wpilib", name: "WPILib Docs", domain: "docs.wpilib.org", home: "https://docs.wpilib.org/en/stable/", prefixes: ["docs.wpilib.org/en/stable/*"] }
+    ];
+    const PART_CHIPS = ["All", "Gears", "Chains & Sprockets", "Belts & Pulleys", "Motors", "Swerve & Gearboxes", "Shafts & Bearings", "Wheels & Intakes", "Pneumatics", "Electronics", "Structure"];
+    // Instant local catalog: year = year introduced (items newer than simulated year are hidden automatically)
+    const PARTS_CATALOG = [
+      // Gears
+      { name: "20 DP Steel & Aluminum Spur Gears", vendor: "andymark", cat: "Gears", year: 2015, specs: "20 DP • 18T–84T • 1/2\" Hex, 3/8\" Hex & 1.125\" bearing bores • Pitch Dia = Teeth / 20 in", url: "https://www.andymark.com/categories/gears", tags: "spur 20dp tooth teeth reduction ratio pitch" },
+      { name: "20 DP Pocketed Aluminum Gears (WCP)", vendor: "wcp", cat: "Gears", year: 2018, specs: "20 DP • 24T–84T • 7075-T6 Al • 1/2\" Hex & SplineXL bores • Lightweight pocketed web", url: "https://wcproducts.com/collections/gears", tags: "spur 20dp 7075 splinexl aluminum" },
+      { name: "20 DP MAXSpline & Hex Gears (REV)", vendor: "rev", cat: "Gears", year: 2022, specs: "20 DP • 16T–80T • MAXSpline & 1/2\" Hex bores • 2024/7075 Al & Steel pinions", url: "https://www.revrobotics.com/frc/motion/gears/", tags: "spur 20dp maxspline pinion" },
+      { name: "32 DP Spur Gears & Pinions", vendor: "andymark", cat: "Gears", year: 2015, specs: "32 DP • 12T–72T • Compact light-load mechanisms • Pitch Dia = Teeth / 32 in", url: "https://www.andymark.com/categories/gears", tags: "32dp small light intake" },
+      { name: "VEXpro 20 DP & 32 DP Gears", vendor: "vex", cat: "Gears", year: 2015, specs: "20 DP & 32 DP • 12T–84T • 1/2\" Hex, ThunderHex & 1.125\" bearing bores", url: "https://www.vexrobotics.com/vexpro/motion/gears", tags: "spur thunderhex pinion" },
+      { name: "Bevel & Miter Gears (90° Right-Angle)", vendor: "andymark", cat: "Gears", year: 2015, specs: "1:1 & 2:1 right-angle power transfer • 1/2\" Hex & round bores • Hardened steel", url: "https://www.andymark.com/categories/gears", tags: "bevel miter right angle 90 degree" },
+      { name: "Gear Rack & Pinion (Linear Motion)", vendor: "andymark", cat: "Gears", year: 2015, specs: "20 DP steel/delrin rack • Converts rotation to linear travel for lifts/climbers", url: "https://www.andymark.com/categories/gears", tags: "rack pinion linear slide elevator" },
+      // Chains & Sprockets
+      { name: "#25 ANSI Roller Chain & Master Links", vendor: "andymark", cat: "Chains & Sprockets", year: 2015, specs: "0.250\" pitch • ~780–1,050 lb tensile strength • Standard FRC drivetrain & elevator chain", url: "https://www.andymark.com/categories/chain-and-sprockets", tags: "25 chain roller link master half" },
+      { name: "#35 ANSI Roller Chain & Master Links", vendor: "andymark", cat: "Chains & Sprockets", year: 2015, specs: "0.375\" pitch • ~2,100 lb tensile strength • Heavy-duty drivetrains, arms & climbers", url: "https://www.andymark.com/categories/chain-and-sprockets", tags: "35 chain heavy duty arm climber" },
+      { name: "#25 Sprockets (1/2\" Hex & Bearing Bore)", vendor: "wcp", cat: "Chains & Sprockets", year: 2017, specs: "12T–60T • 7075 Al & Steel • 1/2\" Hex, 3/8\" Hex & 1.125\" bearing bores", url: "https://wcproducts.com/collections/sprockets", tags: "25 sprocket 12t 16t 24t 36t 48t" },
+      { name: "#35 Sprockets (AndyMark / VEXpro)", vendor: "andymark", cat: "Chains & Sprockets", year: 2015, specs: "12T–60T • 1/2\" Hex & 6-bolt mount • High-torque single-stage arm/drivetrain drives", url: "https://www.andymark.com/categories/chain-and-sprockets", tags: "35 sprocket heavy" },
+      { name: "Inline Chain Tensioners & Turnbuckles", vendor: "rev", cat: "Chains & Sprockets", year: 2019, specs: "Fits #25 & #35 chain • Adjusts slack in closed-loop elevators & drivetrains", url: "https://www.revrobotics.com/frc/motion/chain-and-sprockets/", tags: "tensioner turnbuckle slack" },
+      { name: "#25 / #35 Chain Breaker Tool", vendor: "andymark", cat: "Chains & Sprockets", year: 2015, specs: "Pushes chain pins to cut #25 or #35 roller chain to exact link count", url: "https://www.andymark.com/categories/chain-and-sprockets", tags: "tool breaker cut pin" },
+      // Belts & Pulleys
+      { name: "HTD 5mm Timing Belts (9mm & 15mm Wide)", vendor: "wcp", cat: "Belts & Pulleys", year: 2017, specs: "5mm pitch • 40T–200T+ • Neoprene fiberglass-cord • Zero backlash, quiet, no lube", url: "https://wcproducts.com/collections/belts", tags: "htd 5mm timing belt 9mm 15mm drivetrain intake" },
+      { name: "HTD 5mm Timing Pulleys (1/2\" Hex)", vendor: "wcp", cat: "Belts & Pulleys", year: 2017, specs: "18T–60T • 9mm & 15mm belt width • 1/2\" Hex & 8mm motor shaft bores • Dual-flanged", url: "https://wcproducts.com/collections/pulleys", tags: "htd 5mm pulley hex flange" },
+      { name: "GT2 3mm Timing Belts & Pulleys", vendor: "andymark", cat: "Belts & Pulleys", year: 2016, specs: "3mm pitch • 9mm wide • Compact high-precision light-load mechanisms & intakes", url: "https://www.andymark.com/categories/belts-and-pulleys", tags: "gt2 3mm timing belt pulley" },
+      { name: "REV RT25 & 5mm HTD Pulleys / Belts", vendor: "rev", cat: "Belts & Pulleys", year: 2021, specs: "5mm HTD (9mm/15mm) & RT25 • MAXSpline & 1/2\" Hex bores", url: "https://www.revrobotics.com/frc/motion/belts-and-pulleys/", tags: "rt25 htd rev pulley belt" },
+      { name: "Polycord Round Urethane Belting", vendor: "andymark", cat: "Belts & Pulleys", year: 2015, specs: "3/16\" (4.8mm) & 1/4\" dia • Heat-weldable • Great for intakes, rollers & indexers", url: "https://www.andymark.com/categories/belts-and-pulleys", tags: "polycord urethane round belt intake roller" },
+      // Motors & Controllers
+      { name: "REV NEO Brushless Motor", vendor: "rev", cat: "Motors", year: 2019, specs: "5,676 RPM free • 2.6 N·m stall • 105A stall • 0.94 lb • 8mm keyed shaft • Needs SPARK MAX", url: "https://www.revrobotics.com/rev-21-1650/", tags: "neo brushless spark max 5676" },
+      { name: "REV NEO 550 Brushless Motor", vendor: "rev", cat: "Motors", year: 2019, specs: "11,000 RPM free • 0.97 N·m stall • 100A stall • 0.31 lb • Compact intake/wrist motor", url: "https://www.revrobotics.com/rev-21-1651/", tags: "neo 550 mini brushless compact intake" },
+      { name: "REV NEO Vortex Brushless Motor", vendor: "rev", cat: "Motors", year: 2024, specs: "6,784 RPM free • 3.6 N·m stall • 211A stall • Pairs with SPARK Flex • High power", url: "https://www.revrobotics.com/rev-21-1652/", tags: "vortex brushless spark flex 6784" },
+      { name: "Falcon 500 Brushless Motor (Integrated Talon FX)", vendor: "vex", cat: "Motors", year: 2020, specs: "6,380 RPM free • 4.69 N·m stall • 257A stall • 1.1 lb • Built-in Talon FX & 2048 CPR encoder", url: "https://www.vexrobotics.com/217-6515.html", tags: "falcon 500 talon fx brushless ctre" },
+      { name: "Kraken X60 Brushless Motor (WCP / CTRE)", vendor: "wcp", cat: "Motors", year: 2024, specs: "6,000 RPM free • 7.09 N·m stall (FOC: 9.37 N·m) • 366A stall • Integrated Talon FX", url: "https://wcproducts.com/products/kraken", tags: "kraken x60 brushless talon fx foc" },
+      { name: "CIM & Mini CIM Brushed Motors", vendor: "andymark", cat: "Motors", year: 2015, specs: "CIM: 5,330 RPM, 2.41 N·m, 2.8 lb • Mini CIM: 5,840 RPM, 1.41 N·m, 2.16 lb • Brushed", url: "https://www.andymark.com/categories/motors", tags: "cim mini brushed kop kitbot" },
+      { name: "VEXpro 775pro & AndyMark RedLine Motors", vendor: "andymark", cat: "Motors", year: 2016, specs: "18,730 RPM free • 0.71 N·m stall • 134A stall • 0.8 lb • High-speed brushed motor", url: "https://www.andymark.com/categories/motors", tags: "775pro redline brushed high speed" },
+      { name: "REV SPARK MAX Motor Controller", vendor: "rev", cat: "Motors", year: 2019, specs: "Brushed & Brushless (NEO/NEO 550) • CAN / PWM • USB-C • Integrated PID", url: "https://www.revrobotics.com/rev-11-2158/", tags: "spark max esc controller can pwm" },
+      { name: "REV SPARK Flex Motor Controller", vendor: "rev", cat: "Motors", year: 2024, specs: "Direct-mounts to NEO Vortex (or dock for NEO) • CAN / PWM • High current", url: "https://www.revrobotics.com/rev-11-2159/", tags: "spark flex esc controller vortex" },
+      { name: "CTRE Talon SRX & Victor SPX Controllers", vendor: "ctre", cat: "Motors", year: 2015, specs: "Brushed DC motor controllers • CAN / PWM • Talon SRX supports direct sensor feedback", url: "https://store.ctr-electronics.com/", tags: "talon srx victor spx brushed controller" },
+      // Swerve & Gearboxes
+      { name: "SDS MK4 Swerve Module", vendor: "sds", cat: "Swerve & Gearboxes", year: 2021, specs: "4\" billet wheel • L1 (8.14:1), L2 (6.75:1), L3 (6.12:1), L4 (5.14:1) • Falcon or NEO", url: "https://www.swervedrivespecialties.com/products/mk4-swerve-module", tags: "swerve mk4 sds drivetrain l1 l2 l3" },
+      { name: "SDS MK4i Swerve Module (Inverted)", vendor: "sds", cat: "Swerve & Gearboxes", year: 2022, specs: "4\" wheel • Inverted steering motor for compact perimeter • L1/L2/L3 ratios • Very popular", url: "https://www.swervedrivespecialties.com/products/mk4i-swerve-module", tags: "swerve mk4i inverted sds drivetrain" },
+      { name: "SDS MK4n Swerve Module", vendor: "sds", cat: "Swerve & Gearboxes", year: 2024, specs: "4\" wheel • Narrower footprint & stronger gears than MK4i • L1+/L2+/L3+ ratios", url: "https://www.swervedrivespecialties.com/products/mk4n-swerve-module", tags: "swerve mk4n sds drivetrain" },
+      { name: "REV MAXSwerve 3\" Module", vendor: "rev", cat: "Swerve & Gearboxes", year: 2023, specs: "3\" wheel • Ultra-compact corner module • Uses NEO (drive) + NEO 550 (steer) • 12T–14T pinions", url: "https://www.revrobotics.com/rev-21-3005/", tags: "maxswerve rev swerve 3 inch" },
+      { name: "WCP Swerve X / X2 Module", vendor: "wcp", cat: "Swerve & Gearboxes", year: 2022, specs: "4\" wheel • Flipped / standard configurations • High-speed ratios up to 19+ ft/s", url: "https://wcproducts.com/collections/swerve", tags: "swerve x x2 wcp drivetrain" },
+      { name: "AndyMark AM14U KitBot Chassis (6WD)", vendor: "andymark", cat: "Swerve & Gearboxes", year: 2015, specs: "6-wheel drop-center tank drive • ToughBox Mini gearboxes • 6\" HiGrip wheels • Kit of Parts", url: "https://www.andymark.com/categories/drivetrains", tags: "am14u kitbot kop tank drive 6wd toughbox" },
+      { name: "REV MAXPlanetary Gearbox System", vendor: "rev", cat: "Swerve & Gearboxes", year: 2022, specs: "Stackable 3:1, 4:1, 5:1, 9:1 planetary cartridges • NEO / Falcon input • 1/2\" Hex output", url: "https://www.revrobotics.com/rev-21-2100/", tags: "maxplanetary planetary gearbox ratio reduction" },
+      { name: "VEXpro VersaPlanetary Gearbox", vendor: "vex", cat: "Swerve & Gearboxes", year: 2016, specs: "Modular 3:1, 4:1, 5:1, 7:1, 9:1, 10:1 stages • 775pro/BAG/CIM/NEO/Falcon inputs", url: "https://www.vexrobotics.com/vexpro/motion/versaplanetary", tags: "versaplanetary planetary gearbox reduction" },
+      { name: "AndyMark Sport & ToughBox Mini Gearboxes", vendor: "andymark", cat: "Swerve & Gearboxes", year: 2015, specs: "Sport planetary (4:1–100:1) & ToughBox Mini (8.45:1 / 10.71:1 / 12.75:1) for drivetrains/arms", url: "https://www.andymark.com/categories/gearboxes", tags: "sport toughbox evo shifter gearbox" },
+      { name: "Thrifty Elevator / Cascade Rigging Kit", vendor: "thrifty", cat: "Swerve & Gearboxes", year: 2022, specs: "2-stage & 3-stage telescoping elevator kits • Uses 1x2 / 1x1 tubing, #25 chain or dyneema", url: "https://www.thethriftybot.com/collections/elevators", tags: "elevator cascade continuous lift telescoping" },
+      // Shafts & Bearings
+      { name: "1/2\" Hex Shaft (Aluminum, Steel, ThunderHex)", vendor: "andymark", cat: "Shafts & Bearings", year: 2015, specs: "0.500\" across flats • 7075 Al (light) or 4140 Steel (high torque) • Standard FRC axle", url: "https://www.andymark.com/categories/shafts", tags: "hex shaft 1/2 axle thunderhex rounded" },
+      { name: "3/8\" Hex Shaft (Aluminum & Steel)", vendor: "wcp", cat: "Shafts & Bearings", year: 2017, specs: "0.375\" across flats • Lightweight intake rollers & low-torque shafts", url: "https://wcproducts.com/collections/shafts", tags: "3/8 hex shaft roller intake" },
+      { name: "1/2\" Hex Flanged Bearings (1.125\" OD)", vendor: "wcp", cat: "Shafts & Bearings", year: 2016, specs: "0.500\" Hex ID × 1.125\" OD (FR8ZZ / 1614ZZ size) • Fits standard 1.125\" bearing holes", url: "https://wcproducts.com/collections/bearings", tags: "bearing flanged hex 1.125 fr8zz 1614" },
+      { name: "3/8\" Hex & Round Flanged Bearings", vendor: "andymark", cat: "Shafts & Bearings", year: 2015, specs: "3/8\" Hex × 0.875\" OD & 1/2\" Round × 1.125\" OD • Shielded radial ball bearings", url: "https://www.andymark.com/categories/bearings", tags: "bearing 3/8 round 0.875 radial" },
+      { name: "Bearing Blocks & Pillow Blocks (1.125\" Bore)", vendor: "rev", cat: "Shafts & Bearings", year: 2019, specs: "Bolt-on 1.125\" bearing blocks for 1\"x1\" and 1\"x2\" box tubing", url: "https://www.revrobotics.com/frc/structure/", tags: "bearing block pillow mount tube" },
+      { name: "1/2\" Hex Clamping Hubs & Shaft Collars", vendor: "andymark", cat: "Shafts & Bearings", year: 2015, specs: "6-bolt (1.875\" BC) & 4-bolt hubs • Retaining rings & clamping collars for shaft retention", url: "https://www.andymark.com/categories/hubs", tags: "hub collar retaining ring clip mount" },
+      // Wheels & Intakes
+      { name: "Colson Performa Wheels (2\" / 3.25\" / 4\")", vendor: "andymark", cat: "Wheels & Intakes", year: 2015, specs: "High-grip gray thermoplastic elastomer • Classic FRC drivetrain & shooter wheel", url: "https://www.andymark.com/categories/wheels", tags: "colson wheel traction shooter drivetrain" },
+      { name: "Compliant Intake Wheels (2\"–6\", 35A–60A)", vendor: "andymark", cat: "Wheels & Intakes", year: 2016, specs: "Soft flexible spokes (35A Green/Blue softest, 50A Gray, 60A Black) • 1/2\" Hex bore", url: "https://www.andymark.com/categories/wheels", tags: "compliant wheel intake durometer 35a 50a 60a" },
+      { name: "Stealth & HiGrip Traction Wheels (4\" / 6\")", vendor: "andymark", cat: "Wheels & Intakes", year: 2015, specs: "High-traction molded urethane tread • 1/2\" Hex & 6-bolt hub compatible", url: "https://www.andymark.com/categories/wheels", tags: "stealth higrip traction wheel 4 6" },
+      { name: "4\" & 6\" Omni & Mecanum Wheels", vendor: "andymark", cat: "Wheels & Intakes", year: 2015, specs: "Omni (zero lateral friction for 6WD corners) & Mecanum (45° rollers for holonomic strafing)", url: "https://www.andymark.com/categories/wheels", tags: "omni mecanum strafe holonomic wheel" },
+      { name: "Billet & Plaction Wheels (WCP / VEXpro)", vendor: "wcp", cat: "Wheels & Intakes", year: 2017, specs: "CNC aluminum hubs with replaceable Blue Nitrile / Rough-Top / Black tread • 4\" & 6\"", url: "https://wcproducts.com/collections/wheels", tags: "billet plaction tread nitrile rough top" },
+      { name: "Surgical Tubing & Intake Rollers (Thrifty/WCP)", vendor: "thrifty", cat: "Wheels & Intakes", year: 2020, specs: "Latex/silicone tubing, vector intake wheels & silicone sleeves for grabbing cones/cubes/notes", url: "https://www.thethriftybot.com/", tags: "intake roller tubing vector star wheel" },
+      // Pneumatics
+      { name: "REV Pneumatic Hub (PH)", vendor: "rev", cat: "Pneumatics", year: 2022, specs: "16 solenoid channels (up to 8 double solenoids) • Analog pressure sensor • CAN bus • 12V/24V", url: "https://www.revrobotics.com/rev-11-1852/", tags: "pneumatic hub ph solenoid pressure" },
+      { name: "CTRE Pneumatics Control Module (PCM)", vendor: "ctre", cat: "Pneumatics", year: 2015, specs: "8 solenoid channels (4 double solenoids) • Compressor relay & pressure switch input • CAN", url: "https://store.ctr-electronics.com/", tags: "pcm pneumatics solenoid compressor" },
+      { name: "Double-Acting Pneumatic Cylinders", vendor: "andymark", cat: "Pneumatics", year: 2015, specs: "3/4\", 1-1/16\", 1-1/2\" bores • 2\"–18\" strokes • Force = Area × PSI (max 60 PSI working)", url: "https://www.andymark.com/categories/pneumatics", tags: "cylinder piston bimba stroke bore 60 psi" },
+      { name: "Double Solenoid Valves & Manifolds", vendor: "andymark", cat: "Pneumatics", year: 2015, specs: "5-port 2-position valves • Holds state when unpowered • 1/8\" NPT / 4mm push-to-connect", url: "https://www.andymark.com/categories/pneumatics", tags: "solenoid valve manifold air" },
+      { name: "12V Air Compressor, Tanks & Regulator", vendor: "andymark", cat: "Pneumatics", year: 2015, specs: "Max 120 PSI stored, regulated to ≤60 PSI working • 125 PSI relief valve required by rules", url: "https://www.andymark.com/categories/pneumatics", tags: "compressor tank reservoir regulator relief 120 psi" },
+      // Electronics & Sensors
+      { name: "NI roboRIO 1.0 / 2.0 Robot Controller", vendor: "andymark", cat: "Electronics", year: 2015, specs: "Main FRC brain • CAN, 10 PWM, 10 DIO, 4 Analog, 4 Relay, MXP expansion • roboRIO 2.0 (2022) has microSD", url: "https://docs.wpilib.org/en/stable/docs/controls-overviews/control-system-hardware.html", tags: "roborio controller brain pwm dio can" },
+      { name: "REV Power Distribution Hub (PDH)", vendor: "rev", cat: "Electronics", year: 2022, specs: "20 high-current (40A) + 3 low-current + 1 switchable channel • Toolless WAGO levers • CAN", url: "https://www.revrobotics.com/rev-11-1850/", tags: "pdh power distribution breaker wago" },
+      { name: "CTRE Power Distribution Panel (PDP)", vendor: "ctre", cat: "Electronics", year: 2015, specs: "8× 40A + 8× 30A breaker slots • Built-in CAN current monitoring", url: "https://store.ctr-electronics.com/", tags: "pdp power distribution breaker" },
+      { name: "Limelight 2 / 2+ / 3 / 3G Vision Camera", vendor: "andymark", cat: "Electronics", year: 2018, specs: "Plug-and-play AprilTag & retroreflective vision • NetworkTables • LL3 (2023), LL3G global shutter (2024)", url: "https://www.andymark.com/categories/electrical", tags: "limelight vision camera apriltag photonvision" },
+      { name: "CTRE Pigeon 2.0 & navX2-MXP Gyro/IMU", vendor: "ctre", cat: "Electronics", year: 2016, specs: "Yaw/pitch/roll for field-oriented swerve & auto balancing • Pigeon 2 (CAN, 2022), navX (MXP/SPI)", url: "https://store.ctr-electronics.com/", tags: "gyro imu pigeon navx yaw pitch balance" },
+      { name: "CTRE CANcoder & REV Through Bore Encoder", vendor: "rev", cat: "Electronics", year: 2019, specs: "Absolute magnetic/optical encoders • Essential for swerve azimuth zeroing & arm/wrist angles", url: "https://www.revrobotics.com/rev-11-1271/", tags: "encoder absolute cancoder through bore swerve arm" },
+      { name: "CTRE CANivore (CAN FD Bus Adapter)", vendor: "ctre", cat: "Electronics", year: 2022, specs: "USB-to-CAN FD adapter • Offloads swerve/Talon traffic from roboRIO CAN bus", url: "https://store.ctr-electronics.com/", tags: "canivore can fd bus usb" },
+      { name: "WPILib Controls, Swerve & PID Documentation", vendor: "wpilib", cat: "Electronics", year: 2015, specs: "Official FRC programming docs: Command-Based, PID, Feedforward, PathPlanner/Trajectory, Kinematics", url: "https://docs.wpilib.org/en/stable/", tags: "wpilib code java c++ pid kinematics swerve auto" },
+      // Structure
+      { name: "1\"×1\" & 1\"×2\" Aluminum Box Tubing (MAXTube / VersaFrame)", vendor: "rev", cat: "Structure", year: 2016, specs: "6061-T6 Al • 0.0625\" (1/16\") or 0.125\" (1/8\") wall • Pre-punched 0.5\" grid patterns available", url: "https://www.revrobotics.com/frc/structure/maxtube/", tags: "tube extrusion 1x1 1x2 maxtube versaframe frame chassis" },
+      { name: "Aluminum Gussets, L-Brackets & Rivets", vendor: "wcp", cat: "Structure", year: 2017, specs: "0.5\" pitch #10-32 / 3/16\" rivet hole patterns • 90°, T, corner & angle gussets", url: "https://wcproducts.com/collections/gussets", tags: "gusset bracket rivet 10-32 bolt hardware" },
+      { name: "Polycarbonate (Lexan) & HDPE Sheets", vendor: "andymark", cat: "Structure", year: 2015, specs: "1/8\", 3/16\", 1/4\" Polycarb (impact-proof) & HDPE (slippery chutes/guides) — never use Acrylic", url: "https://www.andymark.com/categories/raw-materials", tags: "polycarbonate lexan hdpe plastic sheet chute" },
+      { name: "Constant Force Springs & Gas Struts", vendor: "andymark", cat: "Structure", year: 2015, specs: "Counterbalances heavy arms & telescoping elevators to reduce motor load", url: "https://www.andymark.com/categories/hardware", tags: "spring constant force gas strut counterbalance elevator arm" },
+      { name: "FRC Bumper Kit (Pool Noodles, Backing & Cordura)", vendor: "andymark", cat: "Structure", year: 2015, specs: "3/4\" plywood backing, 2.5\" solid pool noodles, Red/Blue 1000D Cordura fabric • Must cover corners", url: "https://www.andymark.com/categories/bumpers", tags: "bumper pool noodle cordura plywood" }
+    ];
+    const PARTS = { history: [], idx: -1, mode: "visual", submode: "instant", activeCat: "All", token: 0, current: null, lastResultsHtml: "" };
+    const FRAME_SCRIPT = "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-href]');if(a){e.preventDefault();parent.postMessage({ssNav:a.getAttribute('data-href')},'*');}},true);" +
+      "document.addEventListener('submit',function(e){e.preventDefault();var i=e.target.querySelector('input[type=search],input[name=q],input[name=s],input[name=search],input[type=text]');parent.postMessage({ssSearch:i?i.value:''},'*');},true);";
+
+    function initPartsUI() {
+      $("vendor-pills").innerHTML = VENDORS.map(v => `<button data-vendor-home="${v.id}" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-orange-400/60 text-xs font-bold text-slate-200 cursor-pointer">${escapeHtml(v.name)}</button>`).join("");
+      $("parts-vendor").innerHTML = `<option value="all">All vendors</option>` + VENDORS.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join("");
+      renderPartsChips();
+    }
+    function renderPartsChips() {
+      $("parts-chips").innerHTML = PART_CHIPS.map(c => {
+        const active = PARTS.activeCat === c;
+        return `<button data-parts-chip="${escapeHtml(c)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition ${active ? "bg-orange-400 text-slate-950 font-bold" : "bg-slate-800 hover:bg-slate-700 text-slate-200"}">${escapeHtml(c)}</button>`;
+      }).join("");
+    }
+    function spinner(t) {
+      return `<div class="flex items-center gap-3 text-sm text-slate-300 animate-pulse py-10 justify-center"><span class="w-3 h-3 rounded-full bg-orange-400 animate-ping"></span><span>${escapeHtml(t)}</span></div>`;
+    }
+    function resetParts() {
+      PARTS.history = []; PARTS.idx = -1; PARTS.current = null; PARTS.activeCat = "All"; ++PARTS.token;
+      renderPartsChips();
+      filterInstantCatalog();
+      updatePartsToolbar();
+    }
+    function showPartsView(which) {
+      $("parts-results").classList.toggle("hidden", which !== "results");
+      $("parts-google-panel").classList.toggle("hidden", which !== "google");
+      $("parts-frame").classList.toggle("hidden", which !== "frame");
+      $("parts-reader").classList.toggle("hidden", which !== "reader");
+      if (which !== "frame") $("parts-frame").srcdoc = "";
+    }
+    window.setPartsSubmode = function (sub) {
+      PARTS.submode = sub;
+      const on = "px-3 py-1.5 rounded-lg bg-orange-400 text-slate-950 text-xs font-bold cursor-pointer";
+      const off = "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white text-xs font-bold cursor-pointer";
+      $("parts-tab-instant").className = sub === "instant" ? on : off;
+      $("parts-tab-google").className = sub === "google" ? on : off;
+      if (sub === "google") {
+        showPartsView("google");
+        runPartsGoogleEmbed();
+      } else {
+        filterInstantCatalog();
+      }
+    };
+    function runPartsGoogleEmbed() {
+      const q = sanitizeQuery($("parts-input").value) || "FRC gears sprockets";
+      const vsel = $("parts-vendor").value;
+      const v = vsel !== "all" ? VENDORS.find(x => x.id === vsel) : null;
+      const site = v ? ` site:${v.domain}` : " (site:andymark.com OR site:revrobotics.com OR site:wcproducts.com OR site:vexrobotics.com OR site:thethriftybot.com OR site:swervedrivespecialties.com)";
+      const locked = `${q}${site} before:${SEASON.cutoffDate}`;
+      $("parts-google-iframe").src = `https://cse.google.com/cse?cx=017576662512468239146:omuauf_lfve&q=${encodeURIComponent(locked)}`;
+      $("parts-url").textContent = `Google locked to: ${locked}`;
+      $("parts-capture").classList.add("hidden");
+    }
+    window.openPartsGoogleUrl = function () {
+      const u = ($("parts-google-url").value || "").trim();
+      if (!u) return showToast("Paste a product URL from Google first.");
+      partsOpen(/^https?:/i.test(u) ? u : "https://" + u);
+    };
+    function catalogCard(p) {
+      const vObj = VENDORS.find(x => x.id === p.vendor);
+      return `<div class="bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-orange-400/50 rounded-xl p-3.5 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/40 text-orange-300 font-mono text-[10px] font-bold">${escapeHtml(vObj ? vObj.name : p.vendor)}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">${escapeHtml(p.cat)}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-[10px]">⚡ Instant</span>
+          </div>
+          <h4 class="text-sm font-bold text-white">${escapeHtml(p.name)}</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(p.specs)}</p>
+        </div>
+        <button data-parts-url="${escapeHtml(p.url)}" class="px-3.5 py-2 rounded-xl bg-orange-400/15 hover:bg-orange-400 text-orange-300 hover:text-slate-950 border border-orange-400/40 text-xs font-bold transition cursor-pointer shrink-0">Open Wayback Page →</button>
+      </div>`;
+    }
+    window.filterInstantCatalog = function () {
+      if (PARTS.submode === "google") return;
+      const q = sanitizeQuery($("parts-input").value).toLowerCase();
+      const vsel = $("parts-vendor").value;
+      const words = q.split(/\s+/).filter(Boolean);
+      const avail = PARTS_CATALOG.filter(p => p.year <= SEASON.year);
+      const matches = avail.filter(p => {
+        if (vsel !== "all" && p.vendor !== vsel) return false;
+        if (PARTS.activeCat !== "All" && p.cat !== PARTS.activeCat) return false;
+        if (!words.length) return true;
+        const hay = `${p.name} ${p.cat} ${p.specs} ${p.tags} ${p.vendor}`.toLowerCase();
+        return words.every(w => hay.includes(w));
+      });
+      const header = `<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pb-1">
+        <span>Showing <strong class="text-white">${matches.length}</strong> of ${avail.length} pre-${SEASON.year + 1} catalog items${q ? ` matching “${escapeHtml(q)}”` : ""}</span>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setPartsSubmode('google')" class="text-[#38bdf8] hover:underline font-bold cursor-pointer">Search Google (≤ ${SEASON.cutoffDate}) →</button>
+          <span class="text-slate-600">•</span>
+          <button onclick="runPartsSearch()" class="text-orange-300 hover:underline font-bold cursor-pointer">Deep Wayback Search →</button>
+        </div>
+      </div>`;
+      PARTS.lastResultsHtml = header + (matches.length
+        ? `<div class="grid grid-cols-1 gap-2.5">${matches.map(catalogCard).join("")}</div>`
+        : `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 text-sm text-slate-300 space-y-3">
+            <p>No instant catalog item matched <strong>“${escapeHtml(q)}”</strong>.</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setPartsSubmode('google')" class="px-4 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 text-xs font-bold cursor-pointer">🌐 Search Google (Locked ≤ ${SEASON.cutoffDate})</button>
+              <button onclick="runPartsSearch()" class="px-4 py-2 rounded-xl bg-orange-400 hover:bg-orange-300 text-slate-950 text-xs font-bold cursor-pointer">🏛️ Deep Wayback Search</button>
+            </div>
+          </div>`);
+      partsShowResults();
+      $("parts-url").textContent = `Instant catalog (${matches.length} items ≤ ${SEASON.year})`;
+      $("parts-capture").classList.add("hidden");
+    };
+    window.partsShowResults = function () {
+      ++PARTS.token;
+      $("parts-results").innerHTML = PARTS.lastResultsHtml;
+      showPartsView("results");
+    };
+    function updatePartsToolbar() {
+      $("parts-back").disabled = PARTS.idx <= 0;
+      $("parts-fwd").disabled = PARTS.idx >= PARTS.history.length - 1;
+      const c = PARTS.current;
+      $("parts-capture").classList.toggle("hidden", !c);
+      if (c) { $("parts-capture").textContent = `Captured ${fmtWbTs(c.ts)}`; $("parts-url").textContent = c.url; }
+      const on = "px-2.5 py-1 rounded bg-[#38bdf8] text-slate-950 font-bold cursor-pointer", off = "px-2.5 py-1 rounded text-slate-300 font-bold cursor-pointer";
+      $("parts-mode-visual").className = PARTS.mode === "visual" ? on : off;
+      $("parts-mode-reader").className = PARTS.mode === "reader" ? on : off;
+    }
+
+    async function partsOpen(url, push = true) {
+      if ($("tab-parts").classList.contains("hidden")) switchTab("parts");
+      const my = ++PARTS.token;
+      showPartsView("reader");
+      $("parts-url").textContent = url;
+      $("parts-capture").classList.add("hidden");
+      $("parts-reader").innerHTML = spinner(`Finding the newest capture on or before ${SEASON.cutoffDate}…`);
+      const snap = await strictSnapshot(url);
+      if (my !== PARTS.token) return;
+      if (push) { PARTS.history = PARTS.history.slice(0, PARTS.idx + 1); PARTS.history.push(url); PARTS.idx = PARTS.history.length - 1; }
+      PARTS.current = snap;
+      updatePartsToolbar();
+      if (!snap) { $("parts-url").textContent = url; $("parts-reader").innerHTML = noCaptureHtml(); return; }
+      $("parts-reader").innerHTML = spinner(`Loading capture from ${fmtWbTs(snap.ts)}…`);
+      if (PARTS.mode === "visual") {
+        const html = await fetchSnapshotHtml(snap);
+        if (my !== PARTS.token) return;
+        if (html) {
+          showPartsView("frame");
+          $("parts-frame").srcdoc = buildSafeSrcdoc(html, snap);
+          return;
+        }
+        showToast("Visual view unavailable for this page — showing text view.");
+      }
+      const body = await partsReaderHtml(snap);
+      if (my !== PARTS.token) return;
+      showPartsView("reader");
+      $("parts-reader").innerHTML = body;
+      $("parts-reader").scrollTop = 0;
+    }
+    window.partsNav = function (d) {
+      const i = PARTS.idx + d;
+      if (i < 0 || i >= PARTS.history.length) return;
+      PARTS.idx = i;
+      partsOpen(PARTS.history[i], false);
+    };
+    window.setPartsMode = function (m) {
+      PARTS.mode = m;
+      updatePartsToolbar();
+      if (PARTS.history[PARTS.idx] && $("parts-results").classList.contains("hidden")) partsOpen(PARTS.history[PARTS.idx], false);
+    };
+
+    async function fetchSnapshotHtml(snap) {
+      const raw = `https://web.archive.org/web/${snap.ts}id_/${snap.url}`;
+      try {
+        const r = await fetchT(raw, 20000);
+        if (r.ok) { const t = await r.text(); if (t.length > 300) return t; }
+      } catch (e) {}
+      try {
+        const r = await fetchT(`https://r.jina.ai/${raw}`, 30000, { headers: { "X-Return-Format": "html" } });
+        if (r.ok) { const t = await r.text(); if (t.length > 300) return t; }
+      } catch (e) {}
+      return null;
+    }
+    async function partsReaderHtml(snap) {
+      try {
+        const r = await fetchT(`https://r.jina.ai/https://web.archive.org/web/${snap.ts}id_/${snap.url}`, 30000, { headers: { "Accept": "text/plain" } });
+        if (r.ok) {
+          const md = await r.text();
+          if (md.trim().length > 60) return formatMarkdownToPortalHtml(md.slice(0, 25000), snap.url, { ts: snap.ts, attr: "data-parts" });
+        }
+      } catch (e) {}
+      return `<p class="text-slate-400">This capture couldn't be loaded right now (the archive may be rate-limiting). Try again in a moment.</p>`;
+    }
+
+    function buildSafeSrcdoc(html, snap) {
+      const ts = snap.ts, base = snap.url;
+      const wb = (flag, u) => `https://web.archive.org/web/${ts}${flag}/${u}`;
+      const abs = (u) => { try { return new URL(String(u).trim().replace("{width}", "600"), base).href; } catch (e) { return null; } };
+      const d = new DOMParser().parseFromString(html, "text/html");
+      d.querySelectorAll("noscript").forEach(n => n.replaceWith(...n.childNodes));
+      d.querySelectorAll("script, iframe, frame, frameset, object, embed, applet, base, meta[http-equiv], portal, link:not([rel~='stylesheet'])").forEach(n => n.remove());
+      d.querySelectorAll("*").forEach(el => {
+        for (const at of [...el.attributes]) {
+          if (/^on/i.test(at.name) || /^\s*(javascript|vbscript):/i.test(at.value)) el.removeAttribute(at.name);
+        }
+      });
+      d.querySelectorAll("img").forEach(img => {
+        const lazy = img.getAttribute("data-src") || img.getAttribute("data-lazy-src") || img.getAttribute("data-original");
+        const cur = img.getAttribute("src") || "";
+        if (lazy && (!cur || cur.startsWith("data:"))) img.setAttribute("src", lazy);
+        const ls = img.getAttribute("data-srcset");
+        if (ls && !img.getAttribute("srcset")) img.setAttribute("srcset", ls);
+        img.removeAttribute("loading");
+      });
+      d.querySelectorAll("[src]").forEach(el => {
+        const v = el.getAttribute("src") || "";
+        if (v.startsWith("data:")) return;
+        const a = abs(v);
+        if (a && /^https?:/i.test(a)) el.setAttribute("src", wb("im_", a)); else el.removeAttribute("src");
+      });
+      d.querySelectorAll("[srcset]").forEach(el => {
+        el.setAttribute("srcset", (el.getAttribute("srcset") || "").split(/,\s+/).map(part => {
+          const [u, ...rest] = part.trim().split(/\s+/);
+          const a = u && abs(u);
+          return a && /^https?:/i.test(a) ? [wb("im_", a), ...rest].join(" ") : "";
+        }).filter(Boolean).join(", "));
+      });
+      d.querySelectorAll("link[rel~='stylesheet']").forEach(l => {
+        const a = abs(l.getAttribute("href") || "");
+        l.removeAttribute("integrity"); l.removeAttribute("crossorigin");
+        if (a && /^https?:/i.test(a)) l.setAttribute("href", wb("cs_", a)); else l.remove();
+      });
+      const fixCss = (css) => String(css || "").replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (m, q, u) => {
+        if (/^data:/i.test(u)) return m;
+        const a = abs(u);
+        return a && /^https?:/i.test(a) ? `url("${wb("im_", a)}")` : m;
+      });
+      d.querySelectorAll("style").forEach(s => { s.textContent = fixCss(s.textContent); });
+      d.querySelectorAll("[style]").forEach(el => el.setAttribute("style", fixCss(el.getAttribute("style"))));
+      d.querySelectorAll("a[href], area[href]").forEach(a => {
+        const h = (a.getAttribute("href") || "").trim();
+        a.removeAttribute("target");
+        if (h.startsWith("#")) return;
+        const u = abs(h);
+        if (u && /^https?:/i.test(u)) { a.setAttribute("data-href", u); a.setAttribute("href", "#"); }
+        else a.removeAttribute("href");
+      });
+      d.querySelectorAll("form").forEach(f => { f.removeAttribute("action"); f.removeAttribute("target"); });
+      d.querySelectorAll("[formaction]").forEach(el => el.removeAttribute("formaction"));
+      // Hard guarantee: the page may only load images/CSS/fonts from the Wayback Machine.
+      const meta = d.createElement("meta");
+      meta.setAttribute("http-equiv", "Content-Security-Policy");
+      meta.setAttribute("content", "default-src 'none'; img-src https://web.archive.org data:; style-src https://web.archive.org 'unsafe-inline'; font-src https://web.archive.org data:; media-src https://web.archive.org; script-src 'unsafe-inline'; form-action 'none'");
+      d.head.prepend(meta);
+      const sc = d.createElement("script");
+      sc.textContent = FRAME_SCRIPT;
+      (d.body || d.documentElement).appendChild(sc);
+      return "<!DOCTYPE html>" + d.documentElement.outerHTML;
+    }
+
+    window.addEventListener("message", (e) => {
+      if (e.source !== $("parts-frame").contentWindow) return;
+      const d = e.data || {};
+      if (typeof d.ssNav === "string" && /^https?:/i.test(d.ssNav)) partsOpen(d.ssNav);
+      else if (typeof d.ssSearch === "string" && d.ssSearch.trim()) {
+        const v = PARTS.current && VENDORS.find(x => PARTS.current.url.toLowerCase().includes(x.domain));
+        if (v) $("parts-vendor").value = v.id;
+        $("parts-input").value = d.ssSearch;
+        runPartsSearch();
+      }
+    });
+
+    function slugTitle(u) {
+      try {
+        const p = new URL(u);
+        const seg = decodeURIComponent(p.pathname.split("/").filter(Boolean).pop() || p.hostname)
+          .replace(/\.(html?|php|aspx)$/i, "").replace(/[-_+]+/g, " ");
+        return seg.replace(/\b\w/g, c => c.toUpperCase());
+      } catch (e) { return u; }
+    }
+    async function cdxVendorSearch(v, words) {
+      if (!words.length) return [];
+      const regex = "(?i)" + words.map(w => `(?=.*${w})`).join("") + ".*";
+      const prefixes = v.prefixes && v.prefixes.length ? v.prefixes : [v.domain + "/*"];
+      const fetches = prefixes.map(async (pref) => {
+        const url = `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(pref)}&from=${SEASON.year - 3}&to=${cutoffTs()}&output=json&fl=timestamp,original&filter=statuscode:200&filter=mimetype:text/html&filter=!original:.*%5C?.*&filter=${encodeURIComponent("original:" + regex)}&collapse=urlkey&limit=30`;
+        try {
+          const r = await fetchT(url, 25000);
+          if (!r.ok) return [];
+          const rows = await r.json();
+          return rows.filter(x => /^\d{14}$/.test(x[0]))
+            .map(([ts, orig]) => ({ uri: orig, ts, vendor: v.name, title: slugTitle(orig) }));
+        } catch (e) { return []; }
+      });
+      const all = (await Promise.all(fetches)).flat();
+      return all
+        .filter(x => !/[?&](variant|page|sort|utm_|q=)/i.test(x.uri) && !/\.(js|css|json|xml|jpe?g|png|gif)$/i.test(x.uri) && !/\/(cart|account|login|checkout|search)/i.test(x.uri))
+        .slice(0, 25);
+    }
+    async function aiVendorSearch(q, vendors) {
+      try {
+        const sites = vendors.map(v => "site:" + v.domain).join(" OR ");
+        const txt = await callGemini({
+          contents: [{ role: "user", parts: [{ text: `Search the web for FRC robot parts: "${q}" (${sites}).\nList up to 10 specific product or category pages from those vendor websites that existed on or before ${SEASON.cutoffDate}. Output ONLY a markdown bullet list: "- [Product name](https://full.url)". Use the vendors' original URLs.` }] }],
+          system: `You are a robot-parts catalog index locked to BEFORE ${SEASON.cutoffDate}. Only list products that were sold on or before ${SEASON.cutoffDate}. Never mention ${SEASON.year} game-specific products or anything released after kickoff.`,
+          useSearch: true
+        });
+        const out = [];
+        const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+        let m;
+        while ((m = re.exec(txt)) !== null) {
+          const link = m[2], label = m[1];
+          const v = vendors.find(x => link.toLowerCase().includes(x.domain));
+          if (v) out.push({ uri: link, title: label, vendor: v.name });
+        }
+        return await verifyCaptures(out, 10);
+      } catch (e) { return []; }
+    }
+    function partCard(r) {
+      return `<div class="bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-orange-400/50 rounded-xl p-3.5 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/40 text-orange-300 font-mono text-[10px] font-bold">${escapeHtml(r.vendor || "")}</span>
+            <span class="px-2 py-0.5 rounded a1-chip font-mono text-[10px] font-bold">✓ archived ≤ ${SEASON.cutoffDate}</span>
+            <span class="text-[11px] font-mono text-slate-500 truncate">${escapeHtml(r.uri.replace(/^https?:\/\//i, ""))}</span>
+          </div>
+          <h4 class="text-sm font-bold text-white truncate">${escapeHtml(r.title)}</h4>
+        </div>
+        <button data-parts-url="${escapeHtml(r.uri)}" class="px-3.5 py-2 rounded-xl bg-orange-400/15 hover:bg-orange-400 text-orange-300 hover:text-slate-950 border border-orange-400/40 text-xs font-bold transition cursor-pointer shrink-0">View archived page →</button>
+      </div>`;
+    }
+    window.runPartsSearch = async function () {
+      const q = sanitizeQuery($("parts-input").value);
+      if (!q && PARTS.submode !== "google") return showToast("Type a part name or paste a vendor URL.");
+      if (q && !/\s/.test(q) && /\.[a-z]{2,}(\/|$)/i.test(q)) return partsOpen(q);
+      if (PARTS.submode === "google") { showPartsView("google"); return runPartsGoogleEmbed(); }
+      const vsel = $("parts-vendor").value;
+      const vendors = vsel === "all" ? VENDORS : VENDORS.filter(v => v.id === vsel);
+      const btn = $("parts-search-btn");
+      btn.disabled = true; btn.textContent = "Searching…";
+      const my = ++PARTS.token;
+      showPartsView("results");
+      $("parts-results").innerHTML = spinner(`Searching archived ${vsel === "all" ? "vendor" : vendors[0].name} pages from on or before ${SEASON.cutoffDate}… (can take ~20 seconds)`);
+      const words = q.toLowerCase().split(/\s+/)
+        .map(w => w.replace(/[^a-z0-9]/g, "")).filter(w => w.length > 1)
+        .map(w => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w)).slice(0, 4);
+      const [cdxLists, ai] = await Promise.all([
+        Promise.all(vendors.map(v => cdxVendorSearch(v, words))),
+        aiVendorSearch(q, vendors)
+      ]);
+      btn.disabled = false; btn.textContent = "Deep Wayback Search";
+      const seen = new Set(), results = [];
+      const norm = u => u.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "").toLowerCase();
+      for (const r of [...ai, ...cdxLists.flat()]) {
+        const k = norm(r.uri);
+        if (!seen.has(k)) { seen.add(k); results.push(r); }
+      }
+      PARTS.lastResultsHtml = `<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span>${results.length} archived page${results.length === 1 ? "" : "s"} for “${escapeHtml(q)}” (≤ ${SEASON.cutoffDate})</span>
+          <button onclick="filterInstantCatalog()" class="text-[#38bdf8] hover:underline font-bold cursor-pointer">← Back to Instant Catalog</button>
+        </div>` + (results.length
+        ? results.map(partCard).join("")
+        : `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 text-sm text-slate-400 space-y-2"><p>No archived pages matched “${escapeHtml(q)}” before ${SEASON.cutoffDate}.</p><button onclick="setPartsSubmode('google')" class="px-3.5 py-2 rounded-xl bg-[#38bdf8] text-slate-950 text-xs font-bold cursor-pointer">Try Google (Date-Locked) →</button></div>`);
+      if (my === PARTS.token) partsShowResults();
     };
 
     // =====================================================================
@@ -1527,6 +2107,23 @@
       if (arch) { e.preventDefault(); openArchivedManual(Number(arch.dataset.archiveYear)); return; }
       const portal = e.target.closest("[data-portal-url]");
       if (portal) { e.preventDefault(); openInPortalReader(portal.dataset.portalUrl, portal.dataset.portalTitle || ""); return; }
+      const pu = e.target.closest("[data-parts-url]");
+      if (pu) { e.preventDefault(); partsOpen(pu.dataset.partsUrl); return; }
+      const vh = e.target.closest("[data-vendor-home]");
+      if (vh) {
+        e.preventDefault();
+        const v = VENDORS.find(x => x.id === vh.dataset.vendorHome);
+        if (v) { $("parts-vendor").value = v.id; partsOpen(v.home); }
+        return;
+      }
+      const pc = e.target.closest("[data-parts-chip]");
+      if (pc) {
+        e.preventDefault();
+        PARTS.activeCat = pc.dataset.partsChip;
+        renderPartsChips();
+        if (PARTS.submode === "google") setPartsSubmode("instant"); else filterInstantCatalog();
+        return;
+      }
       const preset = e.target.closest("[data-ai-preset]");
       if (preset) { e.preventDefault(); $("ai-chat-input").value = preset.dataset.aiPreset; sendAiMessage(); return; }
       const a = e.target.closest("a[href]");
@@ -2082,6 +2679,7 @@
     // =====================================================================
     //  BOOT
     // =====================================================================
+    initPartsUI();
     applySeason(true);
     updateLockUI();
     initFirebase();
